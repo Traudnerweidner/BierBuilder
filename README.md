@@ -1,4 +1,4 @@
-# BierApp – Brau-Tool für All-in-One-Braugeräte
+# BierBuilder (BierApp) – Brau-Tool für All-in-One-Braugeräte
 
 Ein Brau-Rechner für Hobbybrauer: vom Rezept über Wasser, Maischen und Gärung bis zum fertigen
 Brautag-Ablauf als PDF. Standardgerät ist der **Grainfather G30**, weitere Geräte sind wählbar.
@@ -14,7 +14,7 @@ Import-Felder wie JSON-Dateien laden (Format wird erkannt). Unbekannte Malze, Ho
 
 ## Schnellstart
 
-1. Ordner herunterladen oder kopieren.
+1. Repository klonen (`git clone https://github.com/Traudnerweidner/BierBuilder.git`) oder als ZIP herunterladen.
 2. `index.html` per Doppelklick im Browser öffnen (Chrome, Firefox, Edge, Safari).
 3. Im Tab **Start** das Braugerät wählen und das Rezept beginnen – nach Vorlage, selbst gestaltet oder aus einem gespeicherten Rezept. Danach führen die Tabs der Reihe nach durch alles Weitere.
 
@@ -100,6 +100,7 @@ Dry Stout, Porter, Saison, Witbier, Tripel, Berliner Weisse, Gose, Barley Wine. 
 BierApp/
 ├── index.html              Seitenaufbau (nur HTML, lädt CSS und Skripte)
 ├── impressum.html          Impressum (Platzhalter ausfüllen!)
+├── Trinkwasser-Analysewerte.pdf  Quelle der Nürnberger Wasserwerte (N-ERGIE-Analyse, wird nicht hochgeladen)
 ├── datenschutz.html        Datenschutzerklärung (Platzhalter ausfüllen!)
 ├── favicon.svg             Browser-Icon (selbst gezeichnetes Bierglas, kein fremdes Bild)
 ├── icon-maskable.svg       App-Symbol mit Rand für die Installation als App
@@ -233,6 +234,8 @@ oder direkt `node --test "tests/*.test.js"`.
 | `start.test.js` | Start-Fenster (zwei Wege + Laden/Import am Ende), Beschreibungen in allen Tabs/Abschnitten/Rechnern, Vorlage, leeres Rezept ohne Stil (Anzeige, Speichern, Gärplan nach Hefe), Rückfragen |
 | `model.test.js` | Farbformel (Morey mit °Lovibond), alle Stil-Vorlagen passen zum eigenen Stil, Bier nachbrauen (stilprägende Malze, Zielfarbe, Grenzen), Gärplan mit Flaschengärung |
 | `features.test.js` | Zucker/Laktose/Gewürze (Stammwürze, Vergärung, Farbe), neue Stile, Flüssighefe, Vorderwürze/Hopfenform/No-Chill, Hopfenöl-Vergleich, Phosphorsäure/Salze/Wasserprofile, Kalender-Export, Zutatenlager, Rückgängig, Braukasten-Vorbelegung, Farbschema, Speichern der neuen Felder |
+| `beerxml.test.js` | BeerXML-Import (BeerSmith-Beispiel, Ersetzen unbekannter Zutaten, Hinweise), Export, Rundreise Export → Import, Escaping |
+| `pwa.test.js` | Service Worker cacht alle Dateien (und nur vorhandene), Manifest und Icons, Registrierung nur über https/localhost |
 
 ## Rechenmodelle (Kurzüberblick)
 
@@ -280,7 +283,8 @@ npm run dist
 ```
 
 `npm run dist` legt den Ordner `dist/` mit genau den nötigen Dateien an
-(`index.html`, `impressum.html`, `datenschutz.html`, `favicon.svg`, `.htaccess`, `css/`, `js/`) und warnt,
+(`index.html`, `impressum.html`, `datenschutz.html`, `favicon.svg`, `icon-maskable.svg`, `manifest.webmanifest`,
+`sw.js`, `.htaccess`, `css/`, `js/`) und warnt,
 solange noch Platzhalter in den Rechtstexten stehen. Den **Inhalt** von `dist/` per SFTP/FTP
 (z. B. mit FileZilla oder WinSCP) in das Web-Verzeichnis der Domain hochladen. Achtung: `.htaccess` beginnt
 mit einem Punkt und wird in manchen Programmen erst nach „versteckte Dateien anzeigen“ sichtbar.
@@ -324,5 +328,3 @@ keine `onclick="..."`-Attribute verwenden – `deploy.test.js` prüft das.
 - Die Wasserwerte für Nürnberg stammen aus der N-ERGIE-Analyse 2026 (vier Versorgungsgebiete). Bei einer neuen Analyse `NBG_ZONES` in `js/data/water.js` aktualisieren.
 - Alle Werte (Ausbeute, Wasser, Verdampfung ...) sind Richtwerte und sollten mit eigenen Messungen
   abgeglichen werden.
-#   B i e r B u i l d e r  
- 
