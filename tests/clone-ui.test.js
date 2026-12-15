@@ -29,7 +29,9 @@ test('choosing a style fills empty target fields and shows the templates', () =>
 test('choosing a known beer sets and locks the style for templates and target values', () => {
   const app = loadApp({ full: true });
   const b = app.json('BEERS[0]');
-  app.set('cbName', b.n); app.el('cbName').oninput();
+  app.set('cbBeer', '0'); app.el('cbBeer').onchange();
+  assert.equal(app.el('cbName').value, b.n, 'beer name is used for the suggestion');
+  assert.equal(app.el('cbName').style.display, 'none', 'name field only for other beers');
   assert.equal(app.el('startStyle').value, b.style);
   assert.equal(app.el('startStyle').disabled, true);
   assert.equal(+app.el('cbAbv').value, b.abv);
@@ -37,18 +39,36 @@ test('choosing a known beer sets and locks the style for templates and target va
   assert.match(app.el('startStyleInfo').textContent, new RegExp(app.ev(`STYLES['${b.style}'].n`)));
 });
 
-test('typing an own beer name after a listed beer unlocks the style and clears its values', () => {
+test('"Anderes Bier" after a listed beer unlocks the style, clears its values and shows the name field', () => {
   const app = loadApp({ full: true });
-  const b = app.json('BEERS[0]');
-  app.set('cbName', b.n); app.el('cbName').oninput();
-  app.set('cbName', 'Mein Hausbier'); app.el('cbName').oninput();
+  app.set('cbBeer', '0'); app.el('cbBeer').onchange();
+  app.set('cbBeer', 'own'); app.el('cbBeer').onchange();
   assert.equal(app.el('startStyle').disabled, false);
   assert.equal(app.el('startStyle').value, '');
   assert.equal(app.el('cbAbv').value, '');
+  assert.equal(app.el('cbName').value, '');
+  assert.equal(app.el('cbName').style.display, '');
   assert.match(app.el('cbStyleHint').textContent, /nicht in der Liste/);
   app.set('cbAbv', '6.1');
-  app.set('cbName', 'Mein Hausbier 2'); app.el('cbName').oninput();
-  assert.equal(app.el('cbAbv').value, '6.1', 'own values are kept while typing');
+  app.set('cbBeer', ''); app.el('cbBeer').onchange();
+  assert.equal(app.el('cbAbv').value, '6.1', 'own values are kept when no listed beer was involved');
+  assert.equal(app.el('cbName').style.display, 'none');
+});
+
+test('beer list is grouped by style in style order, alphabetical inside, every beer exactly once', () => {
+  const app = loadApp({ full: true });
+  const groups = app.json('beerGroups()');
+  const order = app.json('Object.keys(STYLES)');
+  const keys = groups.map(g => g[0]);
+  assert.deepEqual(keys, order.filter(k => keys.includes(k)), 'groups follow STYLES order');
+  const ids = groups.flatMap(g => g[1]);
+  assert.equal(ids.length, app.ev('BEERS.length'));
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [k, list] of groups) {
+    const names = list.map(i => app.ev(`BEERS[${i}].n`));
+    assert.ok(list.every(i => app.ev(`BEERS[${i}].style`) === k), k);
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'de')), k);
+  }
 });
 
 test('target values work without a beer name (own targets)', () => {
@@ -66,7 +86,7 @@ test('clone: unchanged recipe is replaced without asking, changed recipe asks fi
   const app = loadApp({ full: true });
   let asked = 0;
   app.ctx.confirm = () => { asked++; return false; };
-  app.set('cbName', 'Test'); app.el('cbName').oninput();
+  app.set('cbBeer', 'own'); app.el('cbBeer').onchange(); app.set('cbName', 'Test');
   app.set('startStyle', 'weizen'); app.set('cbAbv', 5.4); app.set('cbEbc', 10); app.set('cbIbu', 14);
   app.el('cbGo').onclick();
   assert.equal(asked, 0);

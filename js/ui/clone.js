@@ -1,7 +1,8 @@
 // ============================================================
 // js/ui/clone.js
 // Zweck:    Karte "A · Nach Bierstil oder Vorbild-Bier" (Tab Start), Teil "Auf Zielwerte anpassen":
-//           Vorbild-Bier suchen (setzt Stil + Zielwerte), Zielwerte, Rezeptvorschlag erzeugen, Ergebnisanzeige.
+//           Bier als Vorbild waehlen (Auswahlliste nach Stil gruppiert; setzt Stil + Zielwerte) oder eigenen
+//           Namen eintragen ("Anderes Bier ..."), Zielwerte, Rezeptvorschlag erzeugen, Ergebnisanzeige.
 //           Die Stil-Auswahl (startStyle) und die Vorlagen-Knoepfe gehoeren zu ui/start.js.
 // ============================================================
 
@@ -21,29 +22,51 @@ function cloneStyleChanged(){
   [['cbAbv','abv'],['cbEbc','ebc'],['cbIbu','ibu']].forEach(([id,key])=>{ if($(id).value==='') $(id).value=t[key]; });
 }
 
-/** Richtet den Zielwert-Teil ein: Vorschlagsliste der Biere, Vorbild-Bier-Suche und Button. */
-function initClone(){
-  const dl=$('cbList');
-  BEERS.forEach(b=>{ const o=document.createElement('option'); o.value=b.n; dl.appendChild(o); });
+/** Wert des Eintrags "Anderes Bier ..." in der Bier-Auswahl (Listen-Biere haben ihren Index in BEERS als Wert). */
+const BEER_OWN='own';
 
-  // Bekanntes Bier: Stil fest aus der Bierliste (nicht waehlbar), Zielwerte vorbelegen (bleiben editierbar).
-  // Anderer Name: Stil wieder waehlbar; Werte, die vom Listen-Bier stammten, werden geleert.
-  $('cbName').oninput=()=>{
-    const q=$('cbName').value.trim().toLowerCase(), sel=$('startStyle');
-    const b=BEERS.find(x=>x.n.toLowerCase()===q);
+/**
+ * Biere nach Stil gruppiert: [[Stilschluessel, [Index in BEERS, ...]], ...].
+ * Stile in der Reihenfolge von STYLES (wie in der Stil-Auswahl), Biere darin alphabetisch; Stile ohne Bier fehlen.
+ */
+function beerGroups(){
+  return Object.keys(STYLES)
+    .map(k=>[k,BEERS.map((b,i)=>b.style===k?i:-1).filter(i=>i>=0).sort((a,b)=>BEERS[a].n.localeCompare(BEERS[b].n,'de'))])
+    .filter(([,ids])=>ids.length);
+}
+
+/** Richtet den Zielwert-Teil ein: Bier-Auswahl (nach Stil gruppiert), Feld fuer einen eigenen Namen und Button. */
+function initClone(){
+  const sel=$('cbBeer');
+  sel.appendChild(new Option('– kein Vorbild –',''));
+  beerGroups().forEach(([k,ids])=>{
+    const og=document.createElement('optgroup'); og.label=STYLES[k].n;
+    ids.forEach(i=>og.appendChild(new Option(BEERS[i].n,String(i))));
+    sel.appendChild(og);
+  });
+  sel.appendChild(new Option('Anderes Bier …',BEER_OWN));
+  sel.value='';
+
+  // Bier aus der Liste: Stil fest (nicht waehlbar), Zielwerte vorbelegen (bleiben editierbar), Name = Biername.
+  // "Anderes Bier ...": Namensfeld erscheint, Stil waehlbar. Kein Vorbild: Namensfeld weg, Stil waehlbar.
+  // Beim Wechsel weg von einem Listen-Bier werden Stil und dessen Zielwerte geleert.
+  sel.onchange=()=>{
+    const v=sel.value, b=/^\d+$/.test(v)?BEERS[+v]:null, st=$('startStyle'), own=v===BEER_OWN;
+    $('cbName').style.display=own?'':'none';
+    $('cbName').value=b?b.n:'';
     if(b){
-      sel.value=b.style; sel.disabled=true; sel._auto=true;
+      st.value=b.style; st.disabled=true; st._auto=true;
       $('cbAbv').value=b.abv; $('cbEbc').value=b.ebc; $('cbIbu').value=b.ibu;
       $('cbStyleHint').textContent=`Stil automatisch aus der Bierliste: ${STYLES[b.style].n}. Die Zielwerte unten kannst du anpassen.`;
-      if(typeof renderStartTemplates==='function') renderStartTemplates();
-      return;
+    }else{
+      if(st._auto){
+        st._auto=false; st.disabled=false; st.value='';
+        ['cbAbv','cbEbc','cbIbu'].forEach(id=>{ $(id).value=''; });
+      }
+      $('cbStyleHint').textContent=own?CLONE_HINT_OWN:CLONE_HINT_DEFAULT;
+      if(own&&$('cbName').focus) $('cbName').focus();
     }
-    if(sel._auto){
-      sel._auto=false; sel.disabled=false; sel.value='';
-      ['cbAbv','cbEbc','cbIbu'].forEach(id=>{ $(id).value=''; });
-      if(typeof renderStartTemplates==='function') renderStartTemplates();
-    }
-    $('cbStyleHint').textContent=q?CLONE_HINT_OWN:CLONE_HINT_DEFAULT;
+    if(typeof renderStartTemplates==='function') renderStartTemplates();
   };
 
   $('cbGo').onclick=()=>{

@@ -252,7 +252,7 @@ oder direkt `node --test "tests/*.test.js"`.
 | `deploy.test.js` | Inhalt von `dist/`, CSP-Verträglichkeit (keine Inline-Skripte), `.htaccess`, Datenschutz nur deutscher Hoster |
 | `bugfix.test.js` | Regressionstests für behobene Fehler (Hefestarter, CO₂-Ziel, Tabellen-Knöpfe, Import-Grenzen, Verdampfung, Entwurf, Überschreiben, Auto-Bittergabe, Tennenmalz-Kochzeit, Gerät beim Import, Flaschengröße, Ausbeute ohne Schüttung …) |
 | `custom-device.test.js` | eigene Geräte anlegen/umbenennen/löschen/speichern, ohne Nachguss, Totraum, Zeiten, Import fremder Geräte, Escaping |
-| `clone-ui.test.js` | Weg A: Stil leer als Vorgabe, Vorbild-Bier setzt/sperrt den Stil, Zielwerte mit/ohne Vorbild, Rückfrage nur bei geändertem Rezept |
+| `clone-ui.test.js` | Weg A: Stil leer als Vorgabe, Bier-Auswahl nach Stil gruppiert, Vorbild-Bier setzt/sperrt den Stil, „Anderes Bier …“ mit eigenem Namen, Zielwerte mit/ohne Vorbild, Rückfrage nur bei geändertem Rezept |
 | `start.test.js` | Start-Fenster (zwei Wege + Laden/Import am Ende), Beschreibungen in allen Tabs/Abschnitten/Rechnern, Vorlage, leeres Rezept ohne Stil (Anzeige, Speichern, Gärplan nach Hefe), Rückfragen |
 | `model.test.js` | Farbformel (Morey mit °Lovibond), alle Stil-Vorlagen passen zum eigenen Stil, Bier nachbrauen (stilprägende Malze, Zielfarbe, Grenzen), Gärplan mit Flaschengärung |
 | `features.test.js` | Zucker/Laktose/Gewürze (Stammwürze, Vergärung, Farbe), neue Stile, Flüssighefe, Vorderwürze/Hopfenform/No-Chill, Hopfenöl-Vergleich, Phosphorsäure/Salze/Wasserprofile, Kalender-Export, Zutatenlager, Rückgängig, Braukasten-Vorbelegung, Farbschema, Speichern der neuen Felder |
