@@ -76,10 +76,10 @@ Einleitung, jeder Abschnitt und jeder Hilfsrechner hat eine Ein-Satz-Beschreibun
 (Malz, Hopfen, Zusatz, Rast; auch Strg+Z), Tabs mit Pfeiltasten bedienbar, Beschriftungen mit den Feldern verknüpft,
 Bewertungen zusätzlich mit Zeichen (✓ ⚠ ✗), breite Tabellen auf dem Handy seitlich scrollbar.
 
-**Enthaltene Bierstile (31):** Helles Lager, Pils, Märzen / Festbier, Münchner Dunkel, Schwarzbier,
-Hefeweizen, Dunkles Weizen, Fränkisches Kellerbier, Fränkisches Landbier, Rauchbier, Nürnberger Rotbier, Bock, Doppelbock, Kölsch,
-Altbier, Wiener Lager, Dortmunder Export, American Pale Ale, West Coast IPA, NEIPA, NEPA, Irish Red Ale, Brown Ale,
-Dry Stout, Porter, Saison, Witbier, Tripel, Berliner Weisse, Gose, Barley Wine. Dazu 44 kommerzielle Biere als Vorlage zum Nachbrauen.
+**Enthaltene Bierstile (31):** Helles Lager, Pils, Dortmunder Export, Fränkisches Kellerbier, Fränkisches Landbier,
+Wiener Lager, Märzen / Festbier, Nürnberger Rotbier, Münchner Dunkel, Schwarzbier, Rauchbier, Bock, Doppelbock,
+Hefeweizen, Dunkles Weizen, Kölsch, Altbier, Berliner Weisse, Gose, Witbier, Saison, Tripel, Irish Red Ale, Brown
+Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NEIPA. Dazu 44 kommerzielle Biere als Vorlage zum Nachbrauen.
 
 ## Daten und Speicherung
 
