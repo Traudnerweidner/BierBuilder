@@ -193,4 +193,35 @@ details>.sect-desc{margin-top:.3rem}
 .legal .back{display:inline-block;margin:.5rem 0}
 .ph{background:#ffe066;color:#2a211a;padding:0 .2rem;border-radius:2px}
 
-@media print{ .toast,.theme-seg{display:none} }
+/* ---------- Brautag-Modus (Vollbild am Kessel, js/features/brewmode.js) ---------- */
+.bm{position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bm[hidden]{display:none}
+body.bm-open{overflow:hidden}
+.bm-in{max-width:760px;margin:0 auto;padding:1rem 1.1rem 2rem}
+.bm-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.95rem}
+.bm h2{font-size:clamp(1.5rem,5vw,2.2rem);margin:.5rem 0 .8rem;line-height:1.2}
+.bm-clock{text-align:center;margin:.4rem 0 1rem}
+.bm-clock b{display:block;font-size:clamp(4rem,22vw,8rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bm-clock small{display:block;color:var(--muted);font-size:1rem;margin-top:.3rem}
+.bm-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.bm-nav button{flex:1 1 40%;min-height:3.2rem;font-size:1.1rem}
+.bm-text{font-size:1.15rem;line-height:1.55}
+.bm-text .note{font-size:.95rem}
+.bm-events{list-style:none;padding:0;margin:1rem 0;font-size:1.1rem}
+.bm-events li{padding:.5rem .7rem;border:1px solid var(--line);border-radius:var(--radius);margin:.35rem 0;background:var(--surface)}
+.bm-events li span{display:inline-block;min-width:8.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bm-events li.done{opacity:.55;text-decoration:line-through}
+.bm-alert{background:var(--acc);color:var(--on-acc);font-size:1.25rem;font-weight:600;padding:.9rem 1rem;border-radius:var(--radius);
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;animation:bm-flash 1s ease-in-out 3}
+.bm-alert[hidden]{display:none}
+.bm-alert button{min-height:2.6rem;min-width:4rem;font-size:1.05rem}
+@keyframes bm-flash{50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.bm-alert{animation:none}}
+.bm-all{margin-top:1.2rem}
+.bm-all summary{cursor:pointer;color:var(--muted)}
+.bm-list{padding-left:1.4rem}
+.bm-list button{background:none;border:0;padding:.3rem 0;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.bm-list button.past{color:var(--muted)}
+.bm-list button.cur{font-weight:700;color:var(--acc-t)}
+
+@media print{ .toast,.theme-seg,.bm{display:none} }

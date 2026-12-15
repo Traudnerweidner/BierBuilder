@@ -329,8 +329,11 @@
   oder im Tab „Einkauf &amp; Rezepte“ den Brauzettel zum Abhaken drucken.</p>
 <div class="row" style="align-items:center;justify-content:space-between;margin-top:1rem">
   <h2 style="margin:0">Brautag-Ablauf</h2>
-  <button id="pdfBtn" type="button" class="primary">Als PDF exportieren</button>
+  <div><button id="bmOpen" type="button" class="primary">Brautag-Modus starten</button>
+    <button id="pdfBtn" type="button">Als PDF exportieren</button></div>
 </div>
+<p class="sect-desc">Der Brautag-Modus führt dich am Kessel Schritt für Schritt durch den Tag: große Anzeige, Timer für Rasten,
+  Kochen und Whirlpool, Signal bei jeder Hopfengabe. Der Bildschirm bleibt an, der Fortschritt wird gemerkt.</p>
 <div class="card" style="margin-top:.5rem"><div id="mashOut" class="rp"></div></div>
 <p class="next"><button type="button" data-go="einkauf">Weiter: Einkauf &amp; Rezepte &rarr;</button></p>
 </section>
@@ -666,7 +669,25 @@
 <script src="js/features/tools.js"></script>
 <script src="js/features/beerxml.js"></script>
 <script src="js/features/backup.js"></script>
+<script src="js/features/brewmode.js"></script>
 <script src="js/features/offline.js"></script>
+<div id="bm" class="bm" hidden role="dialog" aria-modal="true" aria-labelledby="bmTitle">
+  <div class="bm-in">
+    <div class="bm-head"><span id="bmPos"></span><button id="bmClose" type="button">&#10005; Schließen</button></div>
+    <h2 id="bmTitle"></h2>
+    <div id="bmAlert" class="bm-alert" role="alert" hidden></div>
+    <div id="bmClock" class="bm-clock"></div>
+    <div class="bm-nav">
+      <button id="bmPrev" type="button">&larr; Zurück</button>
+      <button id="bmStart" type="button" class="primary">Start</button>
+      <button id="bmReset" type="button">Zurücksetzen</button>
+      <button id="bmNext" type="button" class="primary">Weiter &rarr;</button>
+    </div>
+    <div id="bmText" class="bm-text"></div>
+    <ul id="bmEvents" class="bm-events"></ul>
+    <details class="bm-all"><summary>Alle Schritte</summary><ol id="bmList" class="bm-list"></ol></details>
+  </div>
+</div>
 <script src="js/ui/nav.js"></script>
 <script src="js/main.js"></script>
 </body>
