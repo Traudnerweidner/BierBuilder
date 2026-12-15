@@ -69,7 +69,7 @@ Einleitung, jeder Abschnitt und jeder Hilfsrechner hat eine Ein-Satz-Beschreibun
 | **3 Wasser** | Ausgangswasser mit Profilen (Nürnberg Zentral/Nord/Süd/Ost nach N-ERGIE-Analyse 2026, Adelsdorf, München, Pilsen, Dortmund, Wien, Burton, London, Dublin, Edinburgh, Osmose) und eigenen gespeicherten Profilen, Osmose-Anteil, Brausalze (inkl. Magnesiumchlorid, Kalk, Kalkhydrat), Säure wählbar (Milchsäure 80 %, Phosphorsäure 10/75/85 %) bzw. Sauermalz, berechneter Maische-pH und automatische Wasser-Empfehlung zum Stil. |
 | **4 Maischen & Gärung** | Rasten (anpassbar), Einmaischtemperatur, Gärtemperatur zur gewählten Hefe, Gärplan Tag für Tag mit Datum ab dem Brautag und **Kalender-Export (.ics)**, Lagerzeit, Karbonisierung (Zucker für Flaschen, Fassdruck). |
 | **5 Brautag** | Kompletter Ablauf mit Diagrammen (Temperaturkurve, Hopfengaben, Gärplan), Zusätze und Aroma-Schätzung, Export als PDF über den Druckdialog. |
-| **6 Einkauf & Rezepte** | Rezepte speichern/laden/löschen, JSON-Export/-Import, druckbarer Brauzettel zum Abhaken. **Zutatenlager** (Malz, Hopfen, Hefe, Zusätze) mit Abbuchen nach dem Brautag. Einkaufsliste mit Sicherheitszuschlag, Hopfen-Packungsgrößen, Flaschenanzahl und Abzug des Lagerbestands – zum Abhaken, Kopieren und Drucken. |
+| **6 Einkauf & Rezepte** | Rezepte speichern/laden/löschen, JSON-Export/-Import, druckbarer Brauzettel zum Abhaken. **Datensicherung**: alle Daten des Browsers (Rezepte, aktuelles Rezept, Geräte, Wasserprofile, Lager, Farbschema) mit „Alles sichern“ in eine Datei und von dort wiederherstellen. **Zutatenlager** (Malz, Hopfen, Hefe, Zusätze) mit Abbuchen nach dem Brautag. Einkaufsliste mit Sicherheitszuschlag, Hopfen-Packungsgrößen, Flaschenanzahl und Abzug des Lagerbestands – zum Abhaken, Kopieren und Drucken. |
 | **7 Braukasten** | Hilfsrechner (per Knopf mit den Rezeptwerten vorbelegt): Sudhausausbeute, Alphasäure, °P/SG/Brix, IBU-Einzelrechner, Hopfenalterung, Aräometer-Korrektur, Refraktometer, Alkohol & Vergärungsgrad, Verdünnen/Aufstärken, Hefestarter, Strike-Wasser, Verdampfungsrate, Priming-Zucker, Karbonisierungsdruck, Farbumrechnung, Rezeptwerte in allen Einheiten. |
 
 **Bedienung:** Farbschema direkt wählbar über drei Knöpfe oben rechts (◐ automatisch, ☀ hell, ☾ dunkel), „Rückgängig“ nach dem Löschen einer Zeile
@@ -85,7 +85,8 @@ Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NE
 
 - Rezepte liegen im `localStorage` des Browsers (Schlüssel `brau-rezepte-g30`, das gewählte Gerät unter
   `bierapp-device`, eigene Geräte unter `bierapp-devices`). Sie bleiben nur in
-  diesem Browser auf diesem Rechner. **Für Backups oder zum Weitergeben den JSON-Export nutzen.**
+  diesem Browser auf diesem Rechner. **Für Backups oder den Umzug auf einen anderen Rechner „Alles sichern“ (Tab Einkauf & Rezepte → Datensicherung) nutzen,
+  zum Weitergeben einzelner Rezepte den JSON-Export.**
 - Das gerade bearbeitete Rezept wird nach jeder Änderung automatisch als Entwurf gemerkt (`bierapp-entwurf`) und
   beim nächsten Öffnen wiederhergestellt – inklusive Name und „ungespeicherte Änderungen“-Status. Der Entwurf
   ersetzt nicht das Speichern unter einem Namen.
@@ -125,7 +126,7 @@ BierApp/
     ├── calc/               Berechnungen ohne Oberfläche
     ├── ui/                 Darstellung einzelner Abschnitte der Seite
     ├── report/             Brautag-Ablauf, Diagramme (SVG), PDF-Export
-    ├── features/           Speichern, BeerXML-Import/-Export, Offline/Installation, Brauzettel, Einkaufshilfe, Braukasten
+    ├── features/           Speichern, Datensicherung, BeerXML-Import/-Export, Offline/Installation, Brauzettel, Einkaufshilfe, Braukasten
     └── main.js             Start: Events anschließen, erste Darstellung
 ```
 
@@ -244,6 +245,7 @@ oder direkt `node --test "tests/*.test.js"`.
 | `water.test.js` | Ionen, Salze, Maische-pH, Wassermengen |
 | `fermentation.test.js` | Rest-CO₂, Priming-Zucker, Alkohol, Vergärungsgrad, Gärplan |
 | `storage.test.js` | Import-Prüfung, Dateiname, localStorage-Fehler |
+| `backup.test.js` | Komplett-Sicherung: Inhalt, Rundreise in einen leeren Browser, Ersetzen, ungültige Rezepte auslassen, fremde/neuere Dateien ablehnen, Zurückrollen bei vollem Speicher, Rückfrage, Hinweis beim Rezept-Import |
 | `brauzettel.test.js` | Escaping im gedruckten Brauzettel |
 | `data.test.js` | Vollständigkeit der Datentabellen |
 | `device.test.js` | Geräteprofile, Wassermengen je Gerät, Gerätewechsel, Speichern/Laden |

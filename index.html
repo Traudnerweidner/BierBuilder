@@ -358,6 +358,19 @@
     BeerXML ist das Austauschformat anderer Brauprogramme; dabei gehen app-eigene Angaben wie Gerät und Wasserprofil verloren.</small>
 </div>
 
+<h2>Datensicherung</h2>
+<p class="sect-desc">Sichert alle Daten dieses Browsers in einer Datei: gespeicherte Rezepte, das aktuelle Rezept, eigene Geräte,
+  eigene Wasserprofile, Zutatenlager und Farbschema. Damit ziehst du auf einen anderen Rechner um oder holst alles zurück,
+  nachdem der Browser-Speicher gelöscht wurde.</p>
+<div class="card">
+  <p>
+    <button id="bkExport" type="button" class="primary">Alles sichern</button>
+    <label for="bkImport" style="display:inline;margin-left:.6rem">Sicherung wiederherstellen:</label>
+    <input id="bkImport" type="file" accept=".json,application/json" style="width:auto">
+  </p>
+  <small id="bkInfo">Beim Wiederherstellen werden alle Daten in diesem Browser durch die Sicherung ersetzt (mit Rückfrage).</small>
+</div>
+
 <h2>Zutatenlager</h2>
 <p class="sect-desc">Was du schon zu Hause hast: Malz, Hopfen, Hefe und Zusätze mit Menge. Die Einkaufsliste zieht den Bestand ab,
   und nach dem Brautag buchst du die Rezeptmengen mit einem Klick vom Lager ab. Der Bestand liegt nur in diesem Browser.</p>
@@ -652,6 +665,7 @@
 <script src="js/features/calendar.js"></script>
 <script src="js/features/tools.js"></script>
 <script src="js/features/beerxml.js"></script>
+<script src="js/features/backup.js"></script>
 <script src="js/features/offline.js"></script>
 <script src="js/ui/nav.js"></script>
 <script src="js/main.js"></script>

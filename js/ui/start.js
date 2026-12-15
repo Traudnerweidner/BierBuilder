@@ -110,7 +110,14 @@ function importRecipeFile(input){
     try{
       let notes=[], name='';
       if(xml){ const res=applyBeerXml(t); notes=res.notes; name=res.s.name; }
-      else { const s=applySnapshot(JSON.parse(t)); name=s.name; }
+      else {
+        const o=JSON.parse(t);
+        if(typeof isBackupFile==='function'&&isBackupFile(o)){
+          alert('Das ist eine Komplett-Sicherung, kein einzelnes Rezept. Bitte im Tab „Einkauf & Rezepte“ unter „Datensicherung“ wiederherstellen.');
+          return;
+        }
+        const s=applySnapshot(o); name=s.name;
+      }
       if(name){ $('rName').value=name; renderMash(); }
       setOrigin(`importierter Datei „${f.name}“${xml?' (BeerXML)':''}`); markBaseline(); showTab('rezept');
       if(typeof showImportNotes==='function') showImportNotes(notes);
