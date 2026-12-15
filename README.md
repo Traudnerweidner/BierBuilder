@@ -110,7 +110,7 @@ BierApp/
 ├── icon-maskable.svg       App-Symbol mit Rand für die Installation als App
 ├── manifest.webmanifest    App-Beschreibung für die Installation (PWA)
 ├── sw.js                   Service Worker: Offline-Nutzung (nur über https:// oder localhost)
-├── package.json            nur für `npm start`, `npm test` und `npm run dist` (keine Abhängigkeiten)
+├── package.json            nur für `npm start`, `npm run start:lan`, `npm test` und `npm run dist` (keine Abhängigkeiten)
 ├── .htaccess               Server-Konfiguration für Apache-Webspace (HTTPS, Sicherheits-Header)
 ├── scripts/dist.js         stellt die hochzuladenden Dateien in dist/ zusammen
 ├── scripts/serve.js        lokaler Testserver für `npm start`
@@ -225,6 +225,17 @@ Anderer Port: `node scripts/serve.js 8080`.
   zeigen sich also schon lokal in der Browser-Konsole (F12).
 - Über `localhost` laufen Service Worker und „Als App installieren“ (per Doppelklick/`file://` nicht).
 
+**Auf dem Handy im selben WLAN:**
+
+```
+npm run start:lan
+```
+
+zeigt zusätzlich die Adresse im Heimnetz an (z. B. `http://192.168.178.26:8000`), die man auf dem Handy öffnet.
+Fragt die Windows-Firewall nach, nur „Private Netzwerke“ zulassen. Nur in vertrauenswürdigen Netzen verwenden, nicht im
+öffentlichen WLAN. Über `http://<IP>` gilt die Seite nicht als sicher: Offline-Modus und „Bildschirm bleibt an“ im
+Brautag-Modus funktionieren dort nicht (nur über https oder `localhost`), alles andere schon.
+
 Ohne Node.js geht es auch mit Python (ohne Sicherheits-Header, liefert den ganzen Ordner aus):
 `python -m http.server 8000 --bind 127.0.0.1`
 
@@ -261,7 +272,7 @@ oder direkt `node --test "tests/*.test.js"`.
 | `model.test.js` | Farbformel (Morey mit °Lovibond), alle Stil-Vorlagen passen zum eigenen Stil, Bier nachbrauen (stilprägende Malze, Zielfarbe, Grenzen), Gärplan mit Flaschengärung |
 | `features.test.js` | Zucker/Laktose/Gewürze (Stammwürze, Vergärung, Farbe), neue Stile, Flüssighefe, Vorderwürze/Hopfenform/No-Chill, Hopfenöl-Vergleich, Phosphorsäure/Salze/Wasserprofile, Kalender-Export, Zutatenlager, Rückgängig, Braukasten-Vorbelegung, Farbschema, Speichern der neuen Felder |
 | `beerxml.test.js` | BeerXML-Import (BeerSmith-Beispiel, Ersetzen unbekannter Zutaten, Hinweise), Export, Rundreise Export → Import, Escaping |
-| `serve.test.js` | lokaler Testserver: Header aus der `.htaccess`, Dateitypen, 404 für Entwicklerdateien und Pfad-Tricks |
+| `serve.test.js` | lokaler Testserver: Header aus der `.htaccess`, Dateitypen, 404 für Entwicklerdateien und Pfad-Tricks, nur mit `--lan` im Heimnetz, Netzwerkadressen |
 | `pwa.test.js` | Service Worker cacht alle Dateien (und nur vorhandene), Manifest und Icons, Registrierung nur über https/localhost |
 
 ## Rechenmodelle (Kurzüberblick)
