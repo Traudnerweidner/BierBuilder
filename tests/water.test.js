@@ -14,7 +14,7 @@ test('Nürnberg zones: N-ERGIE values are plausible (ion balance) and Zentral is
   }
   assert.deepEqual(app.json('NBG'), { ca: 61, mg: 22, na: 9.1, cl: 20, so4: 18, hco3: 251 });
   assert.equal(app.ev('state.water.hco3'), 251);
-  for (const id of ['nbg', 'nbg_nord', 'nbg_sued', 'nbg_ost']) assert.equal(app.ev(`WATER_PROFILES.${id}.cur`), true, id);
+  for (const id of ['nbg', 'nbg_nord', 'nbg_sued', 'nbg_ost', 'adelsdorf']) assert.equal(app.ev(`WATER_PROFILES.${id}.cur`), true, id);
 });
 
 test('ionsAfter: 100 % RO without salts gives pure water', () => {

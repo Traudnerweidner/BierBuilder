@@ -57,6 +57,8 @@ const WATER_PROFILES={
   nbg_nord:{n:`Nürnberg Nord (N-ERGIE ${NBG_DATE})`,cur:true,...(({z,...i})=>i)(NBG_ZONES.nord)},
   nbg_sued:{n:`Nürnberg Süd (N-ERGIE ${NBG_DATE})`,cur:true,...(({z,...i})=>i)(NBG_ZONES.sued)},
   nbg_ost:{n:`Nürnberg Ost (N-ERGIE ${NBG_DATE})`,cur:true,...(({z,...i})=>i)(NBG_ZONES.ost)},
+  // Adelsdorf: Trinkwasseranalyse (Auszug). HCO3 aus Saeurekapazitaet KS4,3 = 4,71 mmol/l * 61,02 = 287 mg/l.
+  adelsdorf:{n:'Adelsdorf',cur:true,ca:43.4,mg:19.9,na:77.4,cl:31.5,so4:67.8,hco3:287},
   ro:{n:'Osmose-/destilliertes Wasser',cur:true,ca:0,mg:0,na:0,cl:0,so4:0,hco3:0},
   muenchen:{n:'München (historisch)',ca:77,mg:17,na:4,cl:8,so4:18,hco3:295},
   pilsen:{n:'Pilsen (sehr weich)',ca:7,mg:3,na:2,cl:5,so4:5,hco3:15},
