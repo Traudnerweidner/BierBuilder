@@ -76,10 +76,10 @@ Einleitung, jeder Abschnitt und jeder Hilfsrechner hat eine Ein-Satz-Beschreibun
 (Malz, Hopfen, Zusatz, Rast; auch Strg+Z), Tabs mit Pfeiltasten bedienbar, Beschriftungen mit den Feldern verknüpft,
 Bewertungen zusätzlich mit Zeichen (✓ ⚠ ✗), breite Tabellen auf dem Handy seitlich scrollbar.
 
-**Enthaltene Bierstile (31):** Helles Lager, Pils, Märzen / Festbier, Münchner Dunkel, Schwarzbier,
-Hefeweizen, Dunkles Weizen, Fränkisches Kellerbier, Fränkisches Landbier, Rauchbier, Nürnberger Rotbier, Bock, Doppelbock, Kölsch,
-Altbier, Wiener Lager, Dortmunder Export, American Pale Ale, West Coast IPA, NEIPA, NEPA, Irish Red Ale, Brown Ale,
-Dry Stout, Porter, Saison, Witbier, Tripel, Berliner Weisse, Gose, Barley Wine. Dazu 44 kommerzielle Biere als Vorlage zum Nachbrauen.
+**Enthaltene Bierstile (31):** Helles Lager, Pils, Dortmunder Export, Fränkisches Kellerbier, Fränkisches Landbier,
+Wiener Lager, Märzen / Festbier, Nürnberger Rotbier, Münchner Dunkel, Schwarzbier, Rauchbier, Bock, Doppelbock,
+Hefeweizen, Dunkles Weizen, Kölsch, Altbier, Berliner Weisse, Gose, Witbier, Saison, Tripel, Irish Red Ale, Brown
+Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NEIPA. Dazu 44 kommerzielle Biere als Vorlage zum Nachbrauen.
 
 ## Daten und Speicherung
 
@@ -252,7 +252,7 @@ oder direkt `node --test "tests/*.test.js"`.
 | `deploy.test.js` | Inhalt von `dist/`, CSP-Verträglichkeit (keine Inline-Skripte), `.htaccess`, Datenschutz nur deutscher Hoster |
 | `bugfix.test.js` | Regressionstests für behobene Fehler (Hefestarter, CO₂-Ziel, Tabellen-Knöpfe, Import-Grenzen, Verdampfung, Entwurf, Überschreiben, Auto-Bittergabe, Tennenmalz-Kochzeit, Gerät beim Import, Flaschengröße, Ausbeute ohne Schüttung …) |
 | `custom-device.test.js` | eigene Geräte anlegen/umbenennen/löschen/speichern, ohne Nachguss, Totraum, Zeiten, Import fremder Geräte, Escaping |
-| `clone-ui.test.js` | Weg A: Stil leer als Vorgabe, Vorbild-Bier setzt/sperrt den Stil, Zielwerte mit/ohne Vorbild, Rückfrage nur bei geändertem Rezept |
+| `clone-ui.test.js` | Weg A: Stil leer als Vorgabe, Bier-Auswahl nach Stil gruppiert, Vorbild-Bier setzt/sperrt den Stil, „Anderes Bier …“ mit eigenem Namen, Zielwerte mit/ohne Vorbild, Rückfrage nur bei geändertem Rezept |
 | `start.test.js` | Start-Fenster (zwei Wege + Laden/Import am Ende), Beschreibungen in allen Tabs/Abschnitten/Rechnern, Vorlage, leeres Rezept ohne Stil (Anzeige, Speichern, Gärplan nach Hefe), Rückfragen |
 | `model.test.js` | Farbformel (Morey mit °Lovibond), alle Stil-Vorlagen passen zum eigenen Stil, Bier nachbrauen (stilprägende Malze, Zielfarbe, Grenzen), Gärplan mit Flaschengärung |
 | `features.test.js` | Zucker/Laktose/Gewürze (Stammwürze, Vergärung, Farbe), neue Stile, Flüssighefe, Vorderwürze/Hopfenform/No-Chill, Hopfenöl-Vergleich, Phosphorsäure/Salze/Wasserprofile, Kalender-Export, Zutatenlager, Rückgängig, Braukasten-Vorbelegung, Farbschema, Speichern der neuen Felder |

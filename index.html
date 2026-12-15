@@ -73,9 +73,9 @@
     <p class="sect-desc">Wähle einen Bierstil – oder ein Bier, das dir schmeckt, dann werden Stil und Zielwerte automatisch gesetzt.
       Danach übernimmst du entweder eine fertige Vorlage oder lässt das Rezept auf Alkohol, Farbe und Bittere anpassen.</p>
     <div class="row" style="align-items:end">
-      <div style="flex:2"><label>Vorbild-Bier (optional, 44 bekannte Biere)</label>
-        <input id="cbName" list="cbList" placeholder="z. B. Augustiner Edelstoff" autocomplete="off">
-        <datalist id="cbList"></datalist></div>
+      <div style="flex:2"><label>Bier als Vorbild</label>
+        <select id="cbBeer"></select>
+        <input id="cbName" aria-label="Name des Biers" placeholder="Name des Biers, z. B. Mein Hausbier" autocomplete="off" style="display:none;margin-top:.3rem"></div>
       <div style="flex:1"><label>Bierstil</label><select id="startStyle"></select></div>
     </div>
     <small id="cbStyleHint">Bier aus der Liste wählen – Stil und Zielwerte werden dann automatisch gesetzt – oder direkt einen Bierstil.</small><br>
