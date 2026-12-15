@@ -15,7 +15,7 @@
  */
 const BEERS=[
   {n:'Augustiner Lagerbier Hell',style:'helles',abv:5.2,ebc:8,ibu:20},
-  {n:'Augustiner Edelstoff',style:'helles',abv:5.6,ebc:9,ibu:22},
+  {n:'Augustiner Edelstoff',style:'export',abv:5.6,ebc:9,ibu:22},
   {n:'Spaten Münchner Hell',style:'helles',abv:5.2,ebc:8,ibu:20},
   {n:'Paulaner Münchner Hell',style:'helles',abv:4.9,ebc:8,ibu:20},
   {n:'Tegernseer Hell',style:'helles',abv:4.8,ebc:8,ibu:20},
@@ -34,7 +34,7 @@ const BEERS=[
   {n:'Ayinger Oktoberfest-Märzen',style:'maerzen',abv:5.8,ebc:25,ibu:22},
   {n:'Aecht Schlenkerla Rauchbier Märzen',style:'rauch',abv:5.1,ebc:35,ibu:25},
   {n:'Spezial Rauchbier Märzen',style:'rauch',abv:4.7,ebc:30,ibu:22},
-  {n:'Ayinger Celebrator',style:'bock',abv:6.7,ebc:50,ibu:25},
+  {n:'Ayinger Celebrator',style:'doppelbock',abv:6.7,ebc:50,ibu:25},
   {n:'Hofbräu Maibock',style:'bock',abv:7.2,ebc:15,ibu:28},
   {n:'Früh Kölsch',style:'kolsch',abv:4.8,ebc:7,ibu:22},
   {n:'Gaffel Kölsch',style:'kolsch',abv:4.8,ebc:7,ibu:22},
