@@ -129,6 +129,8 @@
   };
   $('rImport').onchange=e=>importRecipeFile(e.target);
   $('rExportXml').onclick=exportBeerXml;
+  $('bkExport').onclick=exportBackup;
+  $('bkImport').onchange=e=>importBackupFile(e.target);
   $('rPrint').onclick=()=>{
     const win=window.open('','_blank'); if(!win){ alert('Pop-ups für diese Seite erlauben.'); return; }
     win.document.write(sheetHtml()); win.document.close(); win.focus(); win.print();
