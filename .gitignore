@@ -1,0 +1,5 @@
+# Erzeugt von "npm run dist" (Upload-Ordner, wird aus den Quelldateien neu gebaut)
+dist/
+
+# npm-Pakete (das Projekt hat keine Abhaengigkeiten, falls doch welche installiert werden)
+node_modules/
