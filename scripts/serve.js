@@ -3,7 +3,9 @@
 // - nur die Dateien, die auch "npm run dist" hochlaedt (DIST_FILES), alles andere ergibt 404
 // - dieselben Sicherheits-Header wie die .htaccess (werden direkt daraus gelesen, damit beides gleich bleibt)
 // - nur von diesem Rechner erreichbar (127.0.0.1), keine Pakete noetig
+// - mit --lan im Heimnetz erreichbar (0.0.0.0), z. B. zum Testen auf dem Handy im selben WLAN
 // Aufruf: npm start   (oder: node scripts/serve.js [Port])
+//         npm run start:lan   (oder: node scripts/serve.js --lan [Port])
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,16 +63,38 @@ function createServer() {
   });
 }
 
+/** IPv4-Adressen dieses Rechners im lokalen Netz (ohne 127.x und automatische 169.254.x-Adressen). */
+function lanAddresses(ifaces = require('node:os').networkInterfaces()) {
+  return Object.values(ifaces).flat()
+    .filter(a => a && (a.family === 'IPv4' || a.family === 4) && !a.internal && !a.address.startsWith('169.254.'))
+    .map(a => a.address);
+}
+
+/** Liest die Aufrufparameter: [Port] und --lan (im Heimnetz erreichbar). */
+function parseArgs(argv) {
+  const lan = argv.includes('--lan');
+  const port = Number(argv.find(a => /^\d+$/.test(a))) || 8000;
+  return { lan, port, host: lan ? '0.0.0.0' : HOST };
+}
+
 if (require.main === module) {
-  const port = Number(process.argv[2]) || 8000;
+  const { lan, port, host } = parseArgs(process.argv.slice(2));
   const server = createServer();
   server.on('error', e => {
-    console.error(e.code === 'EADDRINUSE' ? `Port ${port} ist belegt. Anderen Port angeben: node scripts/serve.js 8080` : e.message);
+    console.error(e.code === 'EADDRINUSE' ? `Port ${port} ist belegt. Anderen Port angeben: node scripts/serve.js ${lan ? '--lan ' : ''}8080` : e.message);
     process.exit(1);
   });
-  server.listen(port, HOST, () => {
+  server.listen(port, host, () => {
     console.log(`Brau-Tool laeuft auf http://localhost:${port}  (beenden mit Strg+C)`);
+    if (!lan) return;
+    const ips = lanAddresses();
+    console.log(ips.length
+      ? `Im Heimnetz (z. B. auf dem Handy im selben WLAN):\n${ips.map(ip => `  http://${ip}:${port}`).join('\n')}`
+      : 'Keine Netzwerkadresse gefunden - ist der Rechner mit einem WLAN/LAN verbunden?');
+    console.log('Hinweise: Fragt die Windows-Firewall nach, nur "Private Netzwerke" zulassen.\n' +
+      '          Ueber http://<IP> fehlen Offline-Modus und "Bildschirm bleibt an" (nur mit https oder localhost).\n' +
+      '          Nur in vertrauenswuerdigen Netzen verwenden, nicht im oeffentlichen WLAN.');
   });
 }
 
-module.exports = { createServer, readHtaccessHeaders, resolveFile };
+module.exports = { createServer, readHtaccessHeaders, resolveFile, lanAddresses, parseArgs };

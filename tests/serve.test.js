@@ -2,7 +2,7 @@
 // Prueft den lokalen Testserver (scripts/serve.js): gleiche Header wie die .htaccess, nur Upload-Dateien.
 const test = require('node:test');
 const assert = require('node:assert');
-const { createServer, readHtaccessHeaders } = require('../scripts/serve');
+const { createServer, readHtaccessHeaders, lanAddresses, parseArgs } = require('../scripts/serve');
 
 async function withServer(fn) {
   const server = createServer();
@@ -31,6 +31,22 @@ test('serve: delivers the app with security headers and correct types', async ()
       assert.match(x.headers.get('content-type'), type, f);
     }
   });
+});
+
+test('serve: only this computer by default, home network only with --lan', () => {
+  assert.deepEqual(parseArgs([]), { lan: false, port: 8000, host: '127.0.0.1' });
+  assert.deepEqual(parseArgs(['8080']), { lan: false, port: 8080, host: '127.0.0.1' });
+  assert.deepEqual(parseArgs(['--lan']), { lan: true, port: 8000, host: '0.0.0.0' });
+  assert.deepEqual(parseArgs(['--lan', '9000']), { lan: true, port: 9000, host: '0.0.0.0' });
+});
+
+test('serve: lists the local network addresses, not loopback or link-local', () => {
+  const ifaces = {
+    'WLAN': [{ family: 'IPv4', address: '192.168.178.26', internal: false }, { family: 'IPv6', address: 'fe80::1', internal: false }],
+    'Loopback': [{ family: 'IPv4', address: '127.0.0.1', internal: true }],
+    'Ethernet': [{ family: 4, address: '10.0.0.5', internal: false }, { family: 'IPv4', address: '169.254.10.1', internal: false }],
+  };
+  assert.deepEqual(lanAddresses(ifaces), ['192.168.178.26', '10.0.0.5']);
 });
 
 test('serve: developer files and path tricks give 404', async () => {
