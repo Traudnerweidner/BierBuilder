@@ -59,7 +59,8 @@ test('.htaccess sets HTTPS redirect and a strict CSP', () => {
   const csp = ht.match(/Content-Security-Policy "([^"]+)"/)[1];
   assert.match(csp, /script-src 'self';/);
   assert.doesNotMatch(csp, /unsafe-eval/);
-  assert.match(csp, /connect-src 'none'/);
+  // Service Worker braucht fetch() auf die eigene Adresse, fremde Server bleiben gesperrt
+  assert.match(csp, /connect-src 'self';/);
   assert.match(ht, /X-Content-Type-Options "nosniff"/);
   assert.match(ht, /Options -Indexes/);
 });

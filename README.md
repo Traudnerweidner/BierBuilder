@@ -16,6 +16,8 @@ Import-Felder wie JSON-Dateien laden (Format wird erkannt). Unbekannte Malze, Ho
 
 1. Repository klonen (`git clone https://github.com/Traudnerweidner/BierBuilder.git`) oder als ZIP herunterladen.
 2. `index.html` per Doppelklick im Browser öffnen (Chrome, Firefox, Edge, Safari).
+   Mit Offline-Modus und denselben Sicherheits-Headern wie beim Hoster: `npm start` und
+   http://localhost:8000 öffnen (siehe „Lokal testen“).
 3. Im Tab **Start** das Braugerät wählen und das Rezept beginnen – nach Vorlage, selbst gestaltet oder aus einem gespeicherten Rezept. Danach führen die Tabs der Reihe nach durch alles Weitere.
 
 ## Braugeräte
@@ -106,9 +108,10 @@ BierApp/
 ├── icon-maskable.svg       App-Symbol mit Rand für die Installation als App
 ├── manifest.webmanifest    App-Beschreibung für die Installation (PWA)
 ├── sw.js                   Service Worker: Offline-Nutzung (nur über https:// oder localhost)
-├── package.json            nur für `npm test` und `npm run dist` (keine Abhängigkeiten)
+├── package.json            nur für `npm start`, `npm test` und `npm run dist` (keine Abhängigkeiten)
 ├── .htaccess               Server-Konfiguration für Apache-Webspace (HTTPS, Sicherheits-Header)
 ├── scripts/dist.js         stellt die hochzuladenden Dateien in dist/ zusammen
+├── scripts/serve.js        lokaler Testserver für `npm start`
 ├── css/
 │   ├── style.css           Design (Papierweiß, Braun, Kupfer-Akzent; Farben als CSS-Variablen)
 │   └── fonts/              optionale lokale Schrift für Überschriften (Source Serif 4, siehe unten)
@@ -205,6 +208,24 @@ und importiert werden.
 3. `data/water.js`, `MALT_PH`: Maische-pH des Malzes in destilliertem Wasser.
 4. `npm test` ausführen – der Datentest meldet fehlende pH-Werte und Malze ohne oder mit doppelter Gruppe.
 
+## Lokal testen
+
+```
+npm start
+```
+
+startet einen kleinen Server (nur Node.js, keine Pakete) unter http://localhost:8000, beenden mit Strg+C.
+Anderer Port: `node scripts/serve.js 8080`.
+
+- Nur von diesem Rechner erreichbar (127.0.0.1).
+- Liefert nur die Dateien aus, die auch `npm run dist` hochlädt; `tests/`, `README.md`, `.git` usw. ergeben 404.
+- Setzt die Sicherheits-Header (CSP usw.) aus der `.htaccess` – sie werden direkt daraus gelesen. CSP-Fehler
+  zeigen sich also schon lokal in der Browser-Konsole (F12).
+- Über `localhost` laufen Service Worker und „Als App installieren“ (per Doppelklick/`file://` nicht).
+
+Ohne Node.js geht es auch mit Python (ohne Sicherheits-Header, liefert den ganzen Ordner aus):
+`python -m http.server 8000 --bind 127.0.0.1`
+
 ## Tests
 
 Benötigt nur Node.js (ab Version 18), keine Pakete. Im Projektordner:
@@ -236,6 +257,7 @@ oder direkt `node --test "tests/*.test.js"`.
 | `model.test.js` | Farbformel (Morey mit °Lovibond), alle Stil-Vorlagen passen zum eigenen Stil, Bier nachbrauen (stilprägende Malze, Zielfarbe, Grenzen), Gärplan mit Flaschengärung |
 | `features.test.js` | Zucker/Laktose/Gewürze (Stammwürze, Vergärung, Farbe), neue Stile, Flüssighefe, Vorderwürze/Hopfenform/No-Chill, Hopfenöl-Vergleich, Phosphorsäure/Salze/Wasserprofile, Kalender-Export, Zutatenlager, Rückgängig, Braukasten-Vorbelegung, Farbschema, Speichern der neuen Felder |
 | `beerxml.test.js` | BeerXML-Import (BeerSmith-Beispiel, Ersetzen unbekannter Zutaten, Hinweise), Export, Rundreise Export → Import, Escaping |
+| `serve.test.js` | lokaler Testserver: Header aus der `.htaccess`, Dateitypen, 404 für Entwicklerdateien und Pfad-Tricks |
 | `pwa.test.js` | Service Worker cacht alle Dateien (und nur vorhandene), Manifest und Icons, Registrierung nur über https/localhost |
 
 ## Rechenmodelle (Kurzüberblick)

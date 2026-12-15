@@ -3,6 +3,7 @@
   "private": true,
   "description": "Brau-Tool für All-in-One-Braugeräte (Standard: Grainfather G30), Browser-App ohne Build",
   "scripts": {
+    "start": "node scripts/serve.js",
     "test": "node --test \"tests/*.test.js\"",
     "dist": "node scripts/dist.js"
   }
