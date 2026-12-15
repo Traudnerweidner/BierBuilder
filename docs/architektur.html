@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BierApp – Architektur</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root{--acc:#f5a623;--acc-d:#d98200;--acc-l:#fff4d6;--acc-t:#7a4a00;--bg:#f1f1f1;--line:#e0e0e0}
+  body{font-family:system-ui,sans-serif;max-width:1100px;margin:1rem auto;padding:0 1rem;color:#222;background:var(--bg)}
+  h1{color:var(--acc-t);display:flex;align-items:center;gap:.6rem}
+  h2{color:var(--acc-t);border-left:5px solid var(--acc);padding-left:.5rem;margin-top:2rem}
+  .card{background:#fafafa;border:1px solid var(--line);border-radius:8px;padding:1rem}
+  .flow{display:flex;align-items:stretch;gap:.4rem;flex-wrap:wrap}
+  .layer{flex:1;min-width:150px;border:2px solid var(--c);border-radius:10px;background:#fff;padding:.6rem}
+  .layer h3{margin:0 0 .3rem;color:var(--c);font-size:1rem}
+  .layer small{color:#666;display:block;margin-bottom:.4rem}
+  .layer ul{margin:0;padding-left:1rem;font-size:.82rem}
+  .arrow{align-self:center;font-size:1.6rem;color:var(--acc-d)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+  .folder{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;background:#fff;padding:.6rem}
+  .folder h3{margin:0;font-size:1rem;color:var(--c)}
+  .folder p{margin:.2rem 0 .5rem;color:#666;font-size:.85rem}
+  .file{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem;padding:.12rem 0;border-bottom:1px dotted #e4e4e4}
+  .file span:last-child{color:#999;white-space:nowrap}
+  .bar{display:inline-block;height:6px;background:var(--c);border-radius:3px;vertical-align:middle;margin-right:4px}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th{background:var(--acc-l);color:var(--acc-t);border-bottom:2px solid var(--acc);text-align:left;padding:.3rem .5rem}
+  td{border-bottom:1px solid #e6e6e6;padding:.3rem .5rem;vertical-align:top}
+  tbody tr:nth-child(even){background:#f3f3f3}
+  code{background:#eee;padding:0 .25rem;border-radius:3px}
+  .loop{border:2px dashed var(--acc-d);border-radius:10px;padding:.6rem 1rem;background:#fffaf0;margin-top:.8rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<h1><span aria-hidden="true" style="font-size:2rem;line-height:1">&#127866;</span> BierApp – Architektur im Überblick</h1>
+
+<h2>1. Aufbau in Schichten</h2>
+<div class="card">
+  <div class="flow">
+    <div class="layer" style="--c:#6b7280"><h3>core/</h3><small>Grundlagen</small><ul><li>state (Zustand)</li><li>Plato ↔ SG</li><li>Farbe (SRM)</li><li>Einheiten</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="layer" style="--c:#b8860b"><h3>data/</h3><small>Datenbanken</small><ul><li>Malze, Stile</li><li>Hopfen, Hefen</li><li>Wasser, Salze</li><li>Rasten, Lagerzeiten</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="layer" style="--c:#dc2626"><h3>calc/</h3><small>Berechnungen</small><ul><li>Schüttung, Farbe</li><li>IBU (Tinseth)</li><li>Wasser, pH</li><li>Gärung, Alkohol</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="layer" style="--c:#16a34a"><h3>ui/</h3><small>Abschnitte der Seite</small><ul><li>Schüttung, Hopfen</li><li>Wasser, Maischen</li><li>Gärführung, Einheiten</li><li>Navigation (Tabs)</li></ul></div>
+    <div class="arrow">→</div>
+    <div class="layer" style="--c:#7c3aed"><h3>report/ + features/</h3><small>Ausgabe &amp; Extras</small><ul><li>Brautag-Ablauf</li><li>SVG-Diagramme, PDF</li><li>Speichern, Brauzettel</li><li>Einkauf, Braukasten</li></ul></div>
+  </div>
+  <div class="loop">🔁 <b>Ablauf bei jeder Eingabe:</b> Eingabefeld → <code>state</code> ändern → <code>render()</code> → rechnet mit <code>calc/</code> und <code>data/</code> → zeichnet alle Abschnitte neu.</div>
+</div>
+
+<h2>2. Dateien und Größe</h2>
+<div class="grid" id="files"></div>
+
+<h2>3. Wo ändere ich was?</h2>
+<div class="card">
+<table>
+  <thead><tr><th>Ich möchte ...</th><th>Datei(en)</th></tr></thead>
+  <tbody>
+    <tr><td>einen Bierstil ergänzen</td><td><code>data/styles.js</code>, <code>abv-ranges.js</code>, <code>hops.js</code> (HOPSTYLE), <code>water.js</code> (WSTYLE), <code>yeast.js</code> (FSTYLE), <code>mash.js</code>, <code>lager.js</code></td></tr>
+    <tr><td>Malz oder Hopfen ergänzen</td><td><code>data/malts.js</code> (MALTS + Gruppe in MALT_GROUPS, + MALT_PH in <code>water.js</code>), <code>data/hops.js</code> (HOPS + Gruppe in HOP_GROUPS, Öl/Aroma in HOP_OIL)</td></tr>
+    <tr><td>Zucker, Frucht, Gewürze ergänzen</td><td><code>data/adjuncts.js</code> (ADJUNCTS + ADJUNCT_GROUPS)</td></tr>
+    <tr><td>Wasserprofile, Säuren, Salze</td><td><code>data/water.js</code> (WATER_PROFILES, ACIDS, SALTS)</td></tr>
+    <tr><td>Hefe ergänzen</td><td><code>data/yeast.js</code> (YEASTS, YEAST_GROUPS, FSTYLE)</td></tr>
+    <tr><td>Wasserwerte Nürnberg ändern</td><td><code>data/water.js</code> (NBG_ZONES)</td></tr>
+    <tr><td>Formeln (IBU, Farbe, Wasser) anpassen</td><td><code>calc/hops.js</code>, <code>calc/recipe.js</code>, <code>calc/water.js</code>, <code>calc/fermentation.js</code>, <code>calc/mash.js</code>, Hilfsrechner in <code>calc/tools.js</code>, Einheiten in <code>core/units.js</code> (U). Außerhalb von <code>calc/</code> und <code>core/</code> stehen keine Formeln.</td></tr>
+    <tr><td>Farben/Design ändern</td><td><code>css/style.css</code> (Variablen oben)</td></tr>
+    <tr><td>Diagramme oder PDF ändern</td><td><code>report/charts.js</code>, <code>report/css.js</code>, <code>report/report.js</code></td></tr>
+    <tr><td>Hilfsrechner ergänzen</td><td><code>features/tools.js</code> (+ HTML in <code>index.html</code>)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Ladereihenfolge</h2>
+<div class="card">
+  <p>Die Skripte sind klassische Dateien ohne Module, damit die App per Doppelklick läuft. Die Reihenfolge in <code>index.html</code> ist deshalb wichtig:</p>
+  <p><b>core → data → calc → ui → report → features → main.js</b></p>
+</div>
+
+<script>
+const FILES=[
+ {d:'core',c:'#6b7280',t:'Grundlagen',f:[['state.js',4],['format.js',4],['color.js',14],['units.js',8]]},
+ {d:'data',c:'#b8860b',t:'Datenbanken',f:[['malts.js',12],['styles.js',48],['abv-ranges.js',5],['beers.js',50],['hops.js',34],['water.js',29],['yeast.js',25],['lager.js',25],['mash.js',25]]},
+ {d:'calc',c:'#dc2626',t:'Berechnungen',f:[['recipe.js',33],['hops.js',30],['water.js',38],['mash.js',19],['fermentation.js',75],['clone.js',95],['tools.js',44]]},
+ {d:'ui',c:'#16a34a',t:'Darstellung',f:[['hops.js',28],['water.js',46],['ferment.js',28],['mash-edit.js',28],['units.js',38],['style.js',38],['grist.js',69],['alpha.js',14],['nav.js',40],['clone.js',40],['render.js',7]]},
+ {d:'report',c:'#7c3aed',t:'Brautag-Ablauf & PDF',f:[['css.js',23],['charts.js',127],['report.js',81]]},
+ {d:'features',c:'#0891b2',t:'Extras',f:[['storage.js',24],['brauzettel.js',32],['shop.js',43],['tools.js',94]]},
+ {d:'.',c:'#ea580c',t:'Einstieg',f:[['main.js',108]]}
+];
+const max=127, root=document.getElementById('files');
+FILES.forEach(g=>{
+  const sum=g.f.reduce((a,x)=>a+x[1],0);
+  root.insertAdjacentHTML('beforeend',`<div class="folder" style="--c:${g.c}"><h3>${g.d==='.'?'js/':'js/'+g.d+'/'}</h3><p>${g.t} · ${sum} Zeilen</p>`+
+    g.f.map(x=>`<div class="file"><span>${x[0]}</span><span><i class="bar" style="width:${Math.max(4,x[1]/max*60)}px"></i>${x[1]}</span></div>`).join('')+'</div>');
+});
+</script>
+</body>
+</html>

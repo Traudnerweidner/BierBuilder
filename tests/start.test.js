@@ -1,0 +1,171 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp, ROOT } = require('./helpers/load');
+
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const section = id => {
+  const a = html.indexOf(`<section class="panel" id="tab-${id}">`);
+  return html.slice(a, html.indexOf('</section>', a));
+};
+
+test('Start: device, one window with two ways (template / own) and load+import at the end', () => {
+  const tabs = [...html.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]);
+  assert.deepEqual(tabs, ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten']);
+  const s = section('start');
+  assert.match(s, /Schritt 1 · Braugerät/);
+  assert.match(s, /id="device"/);
+  assert.match(s, /Schritt 2 · Rezept beginnen/);
+  assert.equal((s.match(/class="card"/g) || []).length, 2, 'one card for the device, one window for starting');
+  assert.match(s, /data-start="tpl"[^>]*>Nach Vorlage</);
+  assert.match(s, /data-start="own">Selbst gestalten</);
+  assert.ok(!/[ABCD] · /.test(s), 'no A/B/C scheme any more');
+  assert.equal((s.match(/<select id="startStyle">/g) || []).length, 1);
+  assert.match(s, /1 · Fertige Vorlage übernehmen/);
+  assert.match(s, /2 · Oder: auf Zielwerte anpassen/);
+  assert.match(s, /komplett leeren Rezept/);
+  assert.match(s, /kein Originalrezept/);
+  const saved = s.indexOf('Oder: gespeichertes Rezept öffnen');
+  assert.ok(saved > s.indexOf('id="startOwn"') && saved > s.indexOf('id="startTpl"'), 'load/import is at the end');
+  for (const id of ['startList', 'startLoad', 'startImport']) assert.match(s, new RegExp(`id="${id}"`));
+  assert.doesNotMatch(section('rezept'), /id="cloneBox"|id="device"/);
+  assert.match(section('rezept'), /<h2>Hefe<\/h2>[\s\S]*id="fYeast"/, 'yeast is chosen in the recipe');
+  assert.doesNotMatch(section('maischen'), /id="fYeast"/);
+});
+
+test('every tab has an intro and every section heading a short description', () => {
+  for (const id of ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten']) {
+    assert.match(section(id), /<p class="intro">/, `intro in ${id}`);
+  }
+  const h2 = [...html.matchAll(/<h2>([^<]+)<\/h2>\s*\n(.*)/g)].filter(m => !/Braukasten/.test(m[1]));
+  assert.ok(h2.length >= 9);
+  h2.forEach(m => assert.match(m[2], /class="sect-desc"/, `description after "${m[1]}"`));
+  const tools = section('braukasten');
+  const summaries = (tools.match(/<summary>/g) || []).length, descs = (tools.match(/<\/summary>\s*\n\s*<p class="sect-desc">/g) || []).length;
+  assert.equal(descs, summaries, 'every calculator has a description');
+});
+
+test('A: template buttons load the style and the template grist, then switch to Rezept', () => {
+  const app = loadApp({ full: true });
+  app.set('startStyle', 'helles'); app.ev('renderStartTemplates()');
+  assert.match(app.el('startStyleInfo').textContent, /Helles Lager: Stammwürze 11–13 °P/);
+  app.ev(`startTemplate('pils',0)`);
+  const r = app.json('STYLES.pils.recipes[0]');
+  assert.equal(app.ev('state.style'), 'pils');
+  assert.deepEqual(app.json('state.grist.map(g=>g.id)'), r.grist.map(x => x[0]));
+  assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'rezept');
+  assert.match(app.el('originInfo').textContent, new RegExp(`Vorlage „${r.n}“`));
+  app.ev(`startTemplate('stout',null)`);
+  assert.deepEqual(app.json('state.grist.map(g=>g.id)'), app.json('STYLES.stout.grist.map(g=>g[0])'));
+});
+
+test('Selbst gestalten: completely empty recipe without style, everything still renders', () => {
+  const app = loadApp({ full: true });
+  app.ev('startOwn(false)');
+  assert.equal(app.ev('state.style'), 'eigen');
+  assert.equal(app.ev('isNoStyle(state.style)'), true);
+  assert.equal(app.ev('state.grist.length'), 0);
+  assert.equal(app.ev('state.hops.length'), 0);
+  assert.equal(app.ev('state.free'), false);
+  assert.match(app.el('originInfo').textContent, /leerem Rezept/);
+  assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'rezept');
+  assert.match(app.el('warnings').innerHTML, /Leeres Rezept/);
+  assert.match(app.el('ibuSummary').innerHTML, /Noch keine Hopfengaben/);
+  assert.equal(app.el('ogRange').textContent, '');
+  for (const id of ['summary', 'colorInfo', 'mashOut', 'wOut', 'yInfo', 'fInfo', 'shopOut']) {
+    assert.doesNotMatch(app.el(id).innerHTML, /NaN|Infinity|undefined/, id);
+  }
+  assert.doesNotMatch(app.el('summary').innerHTML, /Stil \d/, 'no style ranges');
+  assert.doesNotMatch(app.ev('sheetHtml()'), /NaN|Infinity/);
+});
+
+test('Selbst gestalten: adding malts and hops works, no style check, kg mode optional', () => {
+  const app = loadApp({ full: true });
+  app.ev('startOwn(false)');
+  app.ev(`state.grist.push({id:'pale',pct:2}); state.grist.push({id:'caramuench',pct:5}); render();`);
+  const r = app.json('calc()');
+  assert.equal(r.parts[0].g.pct, 95);
+  assert.ok(r.totalKg > 3 && r.ebc > 10);
+  assert.match(app.el('gristCheck').innerHTML, /keinen Stil-Check/);
+  app.ev(`state.hops.push({id:'magnum',a:13,type:'boil',t:60,g:20,auto:false}); render();`);
+  assert.match(app.el('ibuSummary').innerHTML, /IBU/);
+  assert.doesNotMatch(app.el('ibuSummary').innerHTML, /Stil \d/);
+  app.ev('startOwn(true)');
+  assert.equal(app.ev('state.free'), true);
+  assert.equal(app.ev('state.grist.length'), 0);
+});
+
+test('Selbst gestalten: fermentation plan follows the chosen yeast', () => {
+  const app = loadApp({ full: true });
+  app.ev('startOwn(false)');
+  assert.equal(app.ev('fermProfile(fermCalc().y)'), 'ale');
+  const lagerIdx = app.ev(`FSTYLE.eigen.y.indexOf('w3470')`);
+  app.ev(`state.yeast=${lagerIdx}; state.fTemp=null; render();`);
+  assert.equal(app.ev('fermProfile(fermCalc().y)'), 'lager');
+  assert.match(app.el('fPlan').innerHTML, /Lagerung/);
+});
+
+test('empty recipe can be saved, loaded and imported', () => {
+  const app = loadApp({ full: true });
+  app.ev('startOwn(false)');
+  const snap = app.ev('JSON.stringify(snapshot())');
+  app.ev(`startTemplate('pils',null)`);
+  app.ev(`applySnapshot(${snap})`);
+  assert.equal(app.ev('state.style'), 'eigen');
+  assert.equal(app.ev('state.grist.length'), 0);
+  assert.throws(() => app.ev(`sanitizeSnapshot({style:'helles',grist:[],hops:[]})`), 'normal styles still need a grist');
+});
+
+test('load from the Start window and the saved-recipe list there', () => {
+  const app = loadApp({ full: true });
+  app.ev(`startTemplate('pils',null)`);
+  app.store.set('brau-rezepte-g30', JSON.stringify({ 'Mein Pils': JSON.parse(app.ev('JSON.stringify(snapshot())')) }));
+  app.ev(`startTemplate('stout',null); refreshList();`);
+  assert.ok(app.el('startList').options.some(o => o.value === 'Mein Pils'));
+  app.el('startList').value = 'Mein Pils';
+  app.el('startLoad').onclick();
+  assert.equal(app.ev('state.style'), 'pils');
+  assert.equal(app.el('rName').value, 'Mein Pils');
+  assert.match(app.el('originInfo').textContent, /gespeichertem Rezept „Mein Pils“/);
+  app.store.delete('brau-rezepte-g30'); app.ev('refreshList()');
+  assert.match(app.el('startList').options.at(-1).text, /noch keine gespeicherten Rezepte/);
+});
+
+test('mode switch shows one way at a time', () => {
+  const app = loadApp({ full: true });
+  assert.equal(app.el('startOwn').style.display, 'none');
+  app.ev(`setStartMode('own')`);
+  assert.equal(app.el('startTpl').style.display, 'none');
+  assert.equal(app.el('startOwn').style.display, '');
+});
+
+test('starting asks only when the current recipe was changed', () => {
+  const app = loadApp({ full: true });
+  let asked = 0;
+  app.ctx.confirm = () => { asked++; return false; };
+  app.ev(`startTemplate('pils',null)`);
+  assert.equal(asked, 0); assert.equal(app.ev('state.style'), 'pils');
+  app.ev('state.hops[0].auto=false; state.hops[0].g+=5; render();');
+  app.ev('startOwn(false)');
+  assert.equal(asked, 1); assert.equal(app.ev('state.style'), 'pils', 'declined -> nothing replaced');
+  app.ctx.confirm = () => { asked++; return true; };
+  app.ev('startOwn(false)');
+  assert.equal(app.ev('state.style'), 'eigen');
+});
+
+test('style dropdown in Rezept also asks when the recipe was changed', () => {
+  const app = loadApp({ full: true });
+  app.ctx.confirm = () => false;
+  app.ev('state.hops[0].auto=false; state.hops[0].g+=5; render();');
+  app.el('style').value = 'stout';
+  app.el('style').onchange({ target: app.el('style') });
+  assert.equal(app.ev('state.style'), 'helles');
+  assert.equal(app.el('style').value, 'helles', 'selection is reset');
+});
+
+test('first visit opens the Start tab', () => {
+  const app = loadApp({ full: true });
+  assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'start');
+});

@@ -1,0 +1,49 @@
+# ============================================================
+# .htaccess – Brau-Tool auf deutschem Webspace (Apache)
+# Getestet als Vorlage fuer typische Pakete (IONOS, Strato, all-inkl, Hetzner Webhosting, netcup).
+# Liegt im selben Ordner wie index.html. Wird von "npm run dist" mit nach dist/ kopiert.
+# ============================================================
+
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+AddType text/javascript .js
+AddType image/svg+xml .svg
+AddType application/manifest+json .webmanifest
+
+# --- Immer HTTPS (vorher im Kundenmenue des Hosters das kostenlose SSL-Zertifikat aktivieren) ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# --- Entwicklerdateien nicht ausliefern, falls sie versehentlich hochgeladen wurden ---
+<IfModule mod_alias.c>
+  RedirectMatch 404 (?i)(^|/)(tests|docs|scripts|node_modules|dist)(/|$)
+  RedirectMatch 404 (?i)(^|/)(package(-lock)?\.json|README\.md|\.git[^/]*)$
+</IfModule>
+
+# --- Sicherheits-Header ---
+# CSP: nur eigene Dateien; Inline-Styles sind noetig (die App erzeugt style-Attribute), Inline-Skripte nicht.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # HSTS erst einschalten, wenn HTTPS einige Tage fehlerfrei laeuft (Browser merken sich das ein Jahr lang):
+  # Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Kein langes Zwischenspeichern: nach einem Update holt der Browser sofort die neuen Dateien
+  # (gilt auch fuer sw.js, den Service Worker fuer die Offline-Nutzung).
+  <FilesMatch "\.(html|js|css|svg|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# --- Komprimierung ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml application/manifest+json
+</IfModule>

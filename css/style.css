@@ -1,0 +1,196 @@
+/* ============================================================
+   css/style.css – ruhiges, handwerkliches Erscheinungsbild
+   Alle Farben stehen als Variablen in :root; das dunkle Schema ueberschreibt nur die Variablen.
+   ============================================================ */
+
+/* ---------- Schrift fuer Ueberschriften (lokal, siehe css/fonts/) ---------- */
+@font-face{font-family:"Source Serif 4";font-weight:600;font-style:normal;font-display:swap;
+  src:local("Source Serif 4 Semibold"),local("SourceSerif4-Semibold"),url("fonts/SourceSerif4-Semibold.woff2") format("woff2")}
+
+/* ---------- Farben und Grundwerte ---------- */
+:root{
+  --bg:#f5f0e6;--surface:#fffdf8;--surface-2:#f8f2e7;
+  --ink:#2a211a;--muted:#6e6052;--line:#e4dac9;--line-strong:#cdbfa8;
+  --acc:#8f4f1c;--acc-d:#713d14;--acc-l:#f2e5d2;--acc-t:#7a4316;--on-acc:#fffaf2;
+  --ok:#2f6b2f;--warn:#9a5b00;--bad:#a32020;
+  --field:#fffefb;--locked:#eee7da;--own-row:#e8f0e2;
+  --font-head:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:4px;
+}
+:root[data-theme="dark"]{
+  --bg:#16181b;--surface:#1e2125;--surface-2:#25292e;
+  --ink:#e8e6e3;--muted:#a2a7ae;--line:#32363c;--line-strong:#4a4f57;
+  --acc:#cf8a4c;--acc-d:#e0a067;--acc-l:#2c2f34;--acc-t:#e4a970;--on-acc:#17130f;
+  --ok:#7fc98a;--warn:#e2b45c;--bad:#ef8a80;
+  --field:#1a1c20;--locked:#131518;--own-row:#1d2a22;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"]{
+    --bg:#16181b;--surface:#1e2125;--surface-2:#25292e;
+    --ink:#e8e6e3;--muted:#a2a7ae;--line:#32363c;--line-strong:#4a4f57;
+    --acc:#cf8a4c;--acc-d:#e0a067;--acc-l:#2c2f34;--acc-t:#e4a970;--on-acc:#17130f;
+    --ok:#7fc98a;--warn:#e2b45c;--bad:#ef8a80;
+    --field:#1a1c20;--locked:#131518;--own-row:#1d2a22;
+    color-scheme:dark;
+  }
+}
+
+/* ---------- Grundgeruest ---------- */
+body{font-family:var(--font-body);font-size:16px;line-height:1.5;max-width:1000px;margin:1rem auto;padding:0 1rem;color:var(--ink);background:var(--bg)}
+h1,h2,h3,h4,details.sect>summary{font-family:var(--font-head);font-weight:600;color:var(--ink);letter-spacing:.005em}
+h1{font-size:1.6rem}
+h2,details.sect>summary{font-size:1.35rem;margin:2.2rem 0 .3rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.08rem}
+a{color:var(--acc-t)}
+small{color:var(--muted)}
+b{font-weight:600}
+.row{display:flex;gap:1rem;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;flex:1;min-width:280px}
+
+/* ---------- Formulare ---------- */
+label{display:block;font-size:.82rem;font-weight:500;margin:.6rem 0 .2rem;color:var(--muted)}
+select,input{padding:.42rem .5rem;font:inherit;font-size:.95rem;width:100%;box-sizing:border-box;color:var(--ink);
+  background:var(--field);border:1px solid var(--line-strong);border-radius:3px}
+select:focus,input:focus{border-color:var(--acc)}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+input[type=file]{padding:.3rem;background:transparent;border-style:dashed}
+input.locked{background:var(--locked);color:var(--muted);border-style:dashed;cursor:not-allowed}
+td input{width:5rem} td select{width:auto}
+
+/* ---------- Knoepfe: schlicht; nur Hauptaktionen (.primary, "Weiter") farbig ---------- */
+button{font:inherit;font-size:.92rem;padding:.4rem .8rem;cursor:pointer;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:3px}
+button:hover{border-color:var(--acc);color:var(--acc-t)}
+button.primary,.next button{background:var(--acc);border-color:var(--acc-d);color:var(--on-acc);font-weight:600}
+button.primary:hover,.next button:hover{background:var(--acc-d);color:var(--on-acc)}
+.recipe{display:block;width:100%;text-align:left;margin:.25rem 0;background:var(--surface);border-color:var(--line)}
+.recipe:hover{background:var(--acc-l)}
+.link-btn{background:none;border:0;color:var(--acc-t);text-decoration:underline;text-underline-offset:2px;padding:0;font-size:inherit}
+.link-btn:hover{background:none;color:var(--acc)}
+.fill-btn{font-size:.82rem;padding:.2rem .55rem}
+
+/* ---------- Umschalter (Segmente) ---------- */
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;margin:.15rem 0}
+.seg button{flex:1;border:0;border-radius:0;background:var(--surface);color:var(--muted);padding:.45rem .6rem;font-size:.92rem}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:var(--ink);color:var(--bg);font-weight:600}
+
+/* ---------- Tabellen ---------- */
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line-strong)}
+tbody tr:hover{background:var(--surface-2)}
+
+/* ---------- Aufklappbereiche ---------- */
+details{border-bottom:1px solid var(--line);padding:.5rem 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;padding:.2rem 0;color:var(--ink)}
+summary:hover{color:var(--acc-t)}
+details.sect{border:0;padding:0;margin-top:1.5rem}
+
+/* ---------- Bewertungen ---------- */
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+b.ok::before{content:"✓ "} b.warn::before{content:"⚠ "} b.bad::before{content:"✗ "}
+
+/* ---------- Bierfarbe ---------- */
+.swatch{height:90px;border-radius:var(--radius);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:600;text-shadow:0 0 4px #000}
+
+/* ---------- Navigation: Kopfleiste mit Tabs ---------- */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;
+  background:var(--surface);border-bottom:1px solid var(--line-strong);padding:.55rem 1rem 0;margin:-1rem -1rem 1.2rem}
+.brand{display:flex;align-items:center;gap:.5rem;font-family:var(--font-head);font-weight:600;font-size:1.2rem;color:var(--ink);padding-bottom:.55rem}
+.brand-logo{width:26px;height:26px;display:block}
+.brand-logo .glass{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.brand-logo .beer{fill:var(--acc)}
+.tabs{display:flex;gap:.1rem;flex-wrap:wrap;flex:1;align-self:flex-end}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:.45rem .6rem .5rem;font-size:.9rem}
+.tabs button:hover{color:var(--ink);border-bottom-color:var(--line-strong)}
+.tabs button.active{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.mini{font-size:.82rem;color:var(--muted);white-space:nowrap;padding-bottom:.55rem}
+.mini b{color:var(--ink)}
+.panel{display:none}
+.panel.active{display:block}
+.next{text-align:right;margin:1.6rem 0 .5rem}
+@media (max-width:1250px){ .mini{display:none} }
+@media (max-width:760px){
+  .topbar{margin:-1rem -.5rem 1rem;gap:.6rem}
+  .tabs button{padding:.4rem .45rem;font-size:.84rem}
+}
+
+/* ---------- Farbschema-Umschalter ---------- */
+.theme-seg{display:flex;gap:.1rem;padding-bottom:.55rem}
+.theme-seg button{background:none;border:0;border-radius:3px;color:var(--muted);font-size:.8rem;padding:.2rem .45rem}
+.theme-seg button:hover{color:var(--ink)}
+.theme-seg button.active{color:var(--ink);background:var(--acc-l);font-weight:600}
+
+/* ---------- Texte und Hinweise ---------- */
+.card-h{margin:0 0 .3rem;font-size:1.05rem}
+.intro{margin:.4rem 0 1.2rem;font-size:1.02rem;line-height:1.6;color:var(--muted);max-width:72ch}
+.sect-desc{margin:.2rem 0 .7rem;font-size:.88rem;color:var(--muted);line-height:1.5;max-width:80ch}
+details>.sect-desc{margin-top:.3rem}
+.note-box{background:var(--surface-2);border-left:3px solid var(--acc);border-radius:0 3px 3px 0;padding:.6rem .85rem;font-size:.9rem}
+.help{margin:.3rem 0;padding-left:1.2rem;font-size:.86rem;color:var(--ink);line-height:1.5}
+.help li{margin:.25rem 0}
+
+/* ---------- Tab Start ---------- */
+#startTemplates .recipe{margin:.3rem 0}
+.start-seg{max-width:480px;margin-bottom:.9rem}
+.start-saved{margin-top:1.4rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.start-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;margin-top:.8rem}
+.start-sub{margin:.4rem 0 .2rem;font-size:1.02rem}
+
+/* ---------- Braugeraet ---------- */
+.dev-group{margin-top:.6rem}
+.dev-group>b{font-size:.85rem}
+.dev-group .row>div{flex:1;min-width:150px}
+.dev-flag{display:flex;gap:.5rem;align-items:flex-start;font-size:.86rem;color:var(--ink);margin:.35rem 0}
+.dev-flag input{width:auto;margin-top:.2rem}
+
+/* ---------- Einkaufsliste (Zeilen werden mit Inline-Farbe erzeugt) ---------- */
+#shopOut label{color:var(--ink)!important}
+
+/* ---------- Hopfenaroma ---------- */
+.oilbar{display:inline-block;height:.6rem;border-radius:2px;background:var(--acc);vertical-align:middle;min-width:2px}
+.oilbar.own{background:var(--ok)}
+.oil-cmp tr.own{background:var(--own-row)!important}
+.aroma-prof{display:grid;grid-template-columns:1fr;gap:.2rem;margin:.3rem 0 .5rem;max-width:520px}
+.aroma-prof>div{display:grid;grid-template-columns:150px 1fr 3rem;align-items:center;gap:.5rem;font-size:.88rem}
+
+/* ---------- Brautag-Ablauf auf der Seite (Grundstil in js/report/css.js, wird spaeter eingefuegt -> :root fuer Vorrang) ---------- */
+:root .rp,:root .rp .sec h3,:root .rp h2{color:var(--ink)}
+:root .rp .tile,:root .rp .sec{background:var(--surface);border-color:var(--line)}
+:root .rp .sec{border-left-color:var(--c,var(--acc))}
+:root .rp .tile small,:root .rp .note{color:var(--muted)}
+:root .rp th{background:none;color:var(--muted);border-bottom-color:var(--line-strong)}
+:root .rp td{border-bottom-color:var(--line)}
+:root[data-theme="dark"] .rp svg{background:#f4f3f0;border-radius:3px}
+@media (prefers-color-scheme:dark){ :root[data-theme="auto"] .rp svg{background:#f4f3f0;border-radius:3px} }
+
+/* ---------- Tabellen auf kleinen Bildschirmen seitlich scrollbar ---------- */
+.tbl,#wOut,#wExpertOut,#unitOut,#cbOut,.rp{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl>table{min-width:520px}
+
+/* ---------- Tastaturbedienung: sichtbarer Fokus ---------- */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------- Hinweis unten (Rueckgaengig) ---------- */
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,200%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:var(--radius);
+  box-shadow:0 2px 10px rgba(0,0,0,.2);z-index:100;transition:transform .25s;max-width:92vw;font-size:.92rem}
+.toast.show{transform:translate(-50%,0)}
+.toast button{margin-left:.6rem}
+
+/* ---------- Fusszeile und Rechtstexte (impressum.html, datenschutz.html) ---------- */
+.site-footer{margin:2.5rem 0 1rem;padding-top:.9rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);text-align:center;line-height:1.6}
+.site-footer a{color:var(--acc-t)}
+.legal{max-width:760px;margin:0 auto;line-height:1.6}
+.legal h1{margin-top:1.5rem}
+.legal h2{font-size:1.2rem}
+.legal h3{font-size:1.02rem;margin:1.2rem 0 .3rem}
+.legal .back{display:inline-block;margin:.5rem 0}
+.ph{background:#ffe066;color:#2a211a;padding:0 .2rem;border-radius:2px}
+
+@media print{ .toast,.theme-seg{display:none} }

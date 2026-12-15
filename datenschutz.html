@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Datenschutz – Brau-Tool</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="legal">
+<a class="back" href="index.html">&larr; Zurück zum Brau-Tool</a>
+
+<h1>Datenschutzerklärung</h1>
+
+<!--
+  AUSFUELLEN:
+  1. Alle gelb markierten Platzhalter (class="ph") ersetzen und das <span class="ph"> entfernen.
+  2. Abschnitt 3: Name/Anschrift des Hosters und die Speicherdauer der Logs eintragen
+     (steht im Kundenmenue oder in der Datenschutzerklaerung des Hosters). Besucherstatistik des Hosters AUS lassen.
+  3. Vertrag zur Auftragsverarbeitung (AVV) im Kundenmenue des Hosters abschliessen.
+  4. Diesen Kommentar und den Hinweis-Kasten loeschen.
+  Die Erklaerung passt nur, solange die Seite keine externen Inhalte (Schriften, CDNs, Karten, Videos),
+  kein Tracking und kein Kontaktformular nutzt. Wird so etwas ergaenzt, muss sie erweitert werden.
+-->
+<p class="note-box"><b>Vor dem Veröffentlichen:</b> alle <span class="ph">gelb markierten</span> Platzhalter ausfüllen,
+den Vertrag zur Auftragsverarbeitung mit dem Hoster abschließen und diesen Kasten löschen.</p>
+
+<h2>1. Verantwortlicher</h2>
+<p>
+  <span class="ph">[Vorname Nachname]</span><br>
+  <span class="ph">[Straße Hausnummer]</span><br>
+  <span class="ph">[PLZ Ort]</span><br>
+  E-Mail: <span class="ph">[name@example.de]</span>
+</p>
+
+<h2>2. Das Wichtigste in Kürze</h2>
+<ul>
+  <li>Das Brau-Tool läuft vollständig in Ihrem Browser. Ihre Eingaben und Rezepte werden <b>nicht</b> an uns oder an Dritte übertragen.</li>
+  <li>Es gibt keine Registrierung, kein Kontaktformular, keine Cookies, keine Analyse- oder Tracking-Werkzeuge und keine Werbung.</li>
+  <li>Es werden keine Inhalte von fremden Servern geladen (keine externen Schriften, Skripte, Karten oder Videos).</li>
+  <li>Personenbezogene Daten fallen nur beim technisch notwendigen Abruf der Seite durch den Hosting-Anbieter an (Abschnitt 3).</li>
+</ul>
+
+<h2>3. Hosting und Server-Logdateien</h2>
+<p>Beim Aufruf der Seite übermittelt Ihr Browser automatisch Daten an den Server, auf dem die Seite liegt.
+Dabei werden in sogenannten Server-Logdateien insbesondere erfasst: IP-Adresse, Datum und Uhrzeit des Abrufs,
+abgerufene Datei, übertragene Datenmenge, Statuscode, Referrer-URL sowie Browser und Betriebssystem.
+Diese Daten sind nötig, um die Seite auszuliefern und die Sicherheit und Stabilität des Servers zu gewährleisten.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in der sicheren und
+fehlerfreien Bereitstellung der Seite. Eine Zusammenführung mit anderen Daten oder eine Auswertung zu
+Werbezwecken findet nicht statt.</p>
+
+<h3>Hosting-Anbieter</h3>
+<p>Die Seite wird gehostet bei: <span class="ph">[Name des Anbieters, Rechtsform, Anschrift – z. B. „Beispiel Hosting GmbH, Musterstraße 1, 12345 Musterstadt“]</span>.
+Die Server stehen in Deutschland; eine Übermittlung der Daten in Länder außerhalb der EU findet nicht statt.
+Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.</p>
+<p>Die Server-Logdateien werden nach <span class="ph">[Anzahl]</span> Tagen automatisch gelöscht
+<span class="ph">[Wert aus dem Kundenmenü bzw. der Datenschutzerklärung des Hosters; falls der Hoster die IP-Adressen
+anonymisiert, stattdessen: „Die IP-Adressen werden vom Hoster gekürzt bzw. anonymisiert gespeichert.“]</span>.
+Eine Besucherstatistik des Hosters ist nicht aktiviert.</p>
+
+<h2>4. Speicherung im Browser (localStorage und Cache)</h2>
+<p>Damit Sie Rezepte speichern und beim nächsten Besuch weiterarbeiten können, legt das Brau-Tool Daten im
+lokalen Speicher (localStorage) <b>Ihres eigenen Browsers</b> ab:</p>
+<table>
+  <thead><tr><th>Schlüssel</th><th>Inhalt</th></tr></thead>
+  <tbody>
+    <tr><td><code>brau-rezepte-g30</code></td><td>Ihre gespeicherten Rezepte (nur wenn Sie auf „Speichern“ klicken)</td></tr>
+    <tr><td><code>bierapp-device</code></td><td>zuletzt gewähltes Braugerät und dessen Parameter</td></tr>
+    <tr><td><code>bierapp-tab</code></td><td>zuletzt geöffneter Bereich der Seite</td></tr>
+    <tr><td><code>bierapp-devices</code></td><td>Ihre selbst angelegten Braugeräte (Name und Parameter, nur wenn Sie ein eigenes Gerät speichern)</td></tr>
+    <tr><td><code>bierapp-entwurf</code></td><td>das gerade bearbeitete Rezept (wird automatisch gemerkt, damit beim Neuladen der Seite nichts verloren geht)</td></tr>
+    <tr><td><code>bierapp-wasser</code></td><td>Ihre selbst gespeicherten Wasserprofile (Name und Ionenwerte, nur wenn Sie ein Profil speichern)</td></tr>
+    <tr><td><code>bierapp-lager</code></td><td>Ihr Zutatenlager (Zutaten und Mengen, nur wenn Sie etwas ins Lager aufnehmen)</td></tr>
+    <tr><td><code>bierapp-theme</code></td><td>gewähltes Farbschema (automatisch, hell oder dunkel)</td></tr>
+  </tbody>
+</table>
+<p>Zusätzlich legt der Browser für die Offline-Nutzung eine Kopie der Programmdateien dieser Seite (HTML, CSS,
+JavaScript, Symbole) im Cache-Speicher <code>brau-tool-v1</code> ab. Dieser enthält keine Eingaben oder
+persönlichen Daten; er wird beim nächsten Aufruf mit Internetverbindung aktualisiert.</p>
+<p>Diese Daten verlassen Ihr Gerät nicht und werden nicht an den Server übertragen; wir haben keinen Zugriff darauf.
+Die Speicherung ist für die von Ihnen ausdrücklich gewünschten Funktionen unbedingt erforderlich
+(§ 25 Abs. 2 Nr. 2 TDDDG); eine Einwilligung ist daher nicht nötig. Sie können die Daten jederzeit löschen:
+über „Löschen“ bei den gespeicherten Rezepten bzw. „Eigenes Gerät löschen“ oder in den Einstellungen Ihres Browsers
+(„Website-Daten löschen“).</p>
+
+<h2>5. Export, Import und Drucken</h2>
+<p>Beim Export und Import von Rezepten (JSON- oder BeerXML-Datei) sowie beim Drucken und PDF-Export werden die Daten
+ausschließlich lokal in Ihrem Browser verarbeitet. Es findet keine Übertragung an uns statt.</p>
+
+<h2>6. Kontakt per E-Mail</h2>
+<p>Wenn Sie uns per E-Mail schreiben, verarbeiten wir Ihre Angaben (E-Mail-Adresse, Inhalt der Nachricht)
+nur zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Beantwortung von Anfragen)
+bzw. Art. 6 Abs. 1 lit. b DSGVO, wenn die Anfrage auf einen Vertrag zielt. Die Daten werden gelöscht, sobald
+die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+
+<h2>7. Ihre Rechte</h2>
+<p>Sie haben jederzeit das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17),
+Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen die Verarbeitung
+auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (Art. 21). Wenden Sie sich dazu an die oben genannte Adresse.</p>
+<p>Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei
+der für uns zuständigen Behörde:<br>
+Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.</p>
+
+<h2>8. Änderungen</h2>
+<p>Diese Datenschutzerklärung wird angepasst, wenn sich die Seite oder die Rechtslage ändert.</p>
+
+<p><small>Stand: Dezember 2026</small></p>
+<p><a href="impressum.html">Impressum</a> · <a href="index.html">Zurück zum Brau-Tool</a></p>
+</main>
+</body>
+</html>

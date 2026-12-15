@@ -1,0 +1,114 @@
+// ============================================================
+// js/calc/recipe.js
+// Zweck:    Kernberechnung des Rezepts: Schuettung, Stammwuerze, Farbe.
+// Benoetigt: core/state.js, core/format.js, core/units.js (U.srm2lov), data/malts.js
+// ============================================================
+/**
+ * Berechnet die Schuettung und die Biefarbe aus den Eingaben der Seite und state.grist.
+ *
+ * Es gibt zwei Modi (state.free):
+ *  - Stil-Modus (false): Die Stammwuerze (Feld 'og') ist vorgegeben, die Malzmenge wird berechnet.
+ *      1. Extraktmenge in der Wuerze = Volumen * SG * Plato / 100 (kg)
+ *      2. Basismalz bekommt den Rest auf 100 % (state.grist[0].pct)
+ *      3. mittlere Ausbeute = Summe(Anteil * Ausbeute des Malzes)
+ *      4. Gesamtschuettung = Extraktmenge / (Sudhausausbeute * mittlere Ausbeute)
+ *  - Freier Modus (true): Die Malzmengen (g.kg) sind vorgegeben, die Stammwuerze wird berechnet.
+ *      1. Prozentanteile aus den kg ableiten
+ *      2. Extraktmenge = Gesamtschuettung * Ausbeute * mittlere Malzausbeute
+ *      3. Stammwuerze per Intervallhalbierung finden (Plato, bis Volumen*SG*P/100 = Extrakt) und ins Feld 'og' schreiben
+ *
+ * Farbe (Morey-Formel, Malzfarbe in Grad Lovibond):
+ *      Lovibond = (EBC/1,97 + 0,76) / 1,3546
+ *      MCU = Summe( kg * 2,20462 * Lovibond / Gallonen )   SRM = 1,4922 * MCU^0,6859   EBC = SRM * 1,97
+ *    Die Formel stammt aus den USA und wurde in US-Einheiten an Messwerte angepasst: Die Konstanten 1,4922 und 0,6859
+ *    gelten nur, wenn die MCU in lb * Lovibond / US-Gallone berechnet wird. Deshalb wird intern von kg und Liter
+ *    umgerechnet; Ein- und Ausgabe der App bleiben metrisch (kg, Liter, EBC).
+ *
+ * Rueckgabe: {og, sg, totalKg, parts: [{g, kg, mcu}], mcu, srm, ebc}
+ */
+/** Kochvolumen nach dem Kochen in L: Ausschlag + Verlust Kessel -> Gaerbehaelter (Rohwert der Eingabefelder). */
+const kettleVol=()=>+$('vol').value+(+$('loss').value);
+/** Verdampfte Menge in L waehrend der Kochzeit (Minuten) mit der Verdampfungsrate des Geraets. */
+const evapL=boilMin=>state.device.evap*boilMin/60;
+/** Vorderwuerze vor dem Kochen in L: Kochvolumen + Verdampfung. */
+const preBoilVol=(V,boilMin)=>V+evapL(boilMin);
+/** Extrakt in kg fuer volL Liter Wuerze mit p Grad Plato: Volumen * SG * Plato / 100. */
+const extractKg=(volL,p)=>volL*plato2sg(p)*p/100;
+/** Gravity Points: (SG - 1) * 1000, z. B. 1.048 -> 48. */
+const gravityPts=sg=>(sg-1)*1000;
+/** Mittlere Malzausbeute (0..1) einer Schuettung [{id, pct}]: Summe(Anteil * Ausbeute). */
+const avgYield=grist=>grist.reduce((a,g)=>a+g.pct/100*MALTS[g.id].y/100,0);
+/** Sudhausausbeute in %: Extrakt / (Schuettung * mittlere Malzausbeute). */
+const brewEff=(extKg,totalKg,avgY)=>extKg/(totalKg*avgY)*100;
+/**
+ * Malzfarbeinheiten (MCU) fuer kg Malz mit ebc auf gal US-Gallonen (Morey: lb * Lovibond / gal).
+ * US-Einheiten sind Pflicht, weil moreySrm() mit diesen Einheiten angepasst wurde (siehe calc()).
+ */
+const mcuOf=(kg,ebc,gal)=>U.kg2lb(kg)*U.srm2lov(U.ebc2srm(ebc))/gal;
+/** Bierfarbe in SRM aus MCU (Morey): 1,4922 * MCU^0,6859. */
+const moreySrm=mcu=>1.4922*Math.pow(mcu,0.6859);
+/**
+ * Extrakt und Farbe der Zusaetze (state.adds, data/adjuncts.js). Zucker & Co. kommen ohne Sudhausausbeute
+ * komplett in die Wuerze: Extrakt (kg) = Gramm / 1000 * ext / 100. Rueckgabe {kg, items:[{a, d, kg, ext}]}.
+ */
+function addExtract(){
+  const items=(state.adds||[]).filter(a=>ADJUNCTS[a.id]).map(a=>{ const d=ADJUNCTS[a.id], kg=Math.max(0,+a.g||0)/1000; return {a,d,kg,ext:kg*d.ext/100}; });
+  return {kg:items.reduce((s,x)=>s+x.ext,0),items};
+}
+function calc(){
+  const effIn=+$('eff').value, effDef=(state.device&&state.device.eff)||75;
+  const vol=Math.max(0.1,kettleVol()||0), eff=Math.min(100,effIn>0?effIn:effDef)/100;
+  const ad=addExtract();
+  let og, totalKg;
+  if(state.free){
+    totalKg=Math.max(1e-6,state.grist.reduce((a,g)=>a+(+g.kg||0),0));
+    state.grist.forEach(g=>{ g.pct=(+g.kg||0)/totalKg*100; });
+    const avgY=avgYield(state.grist);
+    const extKg=totalKg*eff*avgY+ad.kg;
+    let lo=0,hi=40;
+    for(let i=0;i<50;i++){ const mid=(lo+hi)/2; if(extractKg(vol,mid)<extKg) lo=mid; else hi=mid; }
+    $('og').value=((lo+hi)/2).toFixed(2);
+    og=+$('og').value;
+  } else {
+    og=+$('og').value;
+    if(state.grist.length){
+      const extKg=Math.max(0,extractKg(vol,og)-ad.kg);
+      const others=state.grist.slice(1).reduce((a,g)=>a+g.pct,0);
+      state.grist[0].pct=Math.max(0,100-others);
+      const avgY=avgYield(state.grist);
+      totalKg=avgY>0?extKg/(eff*avgY):0;
+    } else totalKg=0;
+  }
+  const sg=plato2sg(og);
+  const gal=U.l2gal(vol);
+  const parts=state.grist.map(g=>{ const kg=totalKg*g.pct/100; return {g,kg,mcu:mcuOf(kg,MALTS[g.id].ebc,gal)}; });
+  const addMcu=ad.items.reduce((a,x)=>a+(x.d.ebc>0?mcuOf(x.kg,x.d.ebc,gal):0),0);
+  const mcu=Math.max(0,parts.reduce((a,p)=>a+p.mcu,0)+addMcu);
+  const srm=moreySrm(mcu);
+  return {og,sg,totalKg,parts,mcu,srm,ebc:U.srm2ebc(srm),addKg:ad.kg,addMcu};
+}
+/** Text zum Zeitpunkt eines Zusatzes, z. B. '10 min vor Kochende' oder 'Gärung ab Tag 5'. */
+const addWhenTxt=a=>a.when==='boil'?`${a.t} min vor Kochende`:(a.when==='bottle'?'beim Abfüllen':`Gärung/Reifung ab Tag ${a.t}`);
+/** Laedt die Standard-Zusaetze eines Stils (STYLES.adds: [ID, g pro Liter, Zeitpunkt, Zeit]) fuer die aktuelle Ausschlagmenge. */
+function loadAdds(key){
+  const L=+$('vol').value||0, s=STYLES[key];
+  state.adds=((s&&s.adds)||[]).filter(x=>ADJUNCTS[x[0]]).map(x=>({id:x[0],g:Math.round(x[1]*L*10)/10,when:x[2]||ADJUNCTS[x[0]].when,t:x[3]!=null?x[3]:ADJUNCTS[x[0]].t}));
+}
+/** Malze, die als Pilsner Malz zaehlen (viele DMS-Vorstufen). */
+const PILS_MALTS=['pils','bohempils'];
+/** Grenzen fuer eine eigene Kochzeit in Minuten. */
+const BOIL_MIN=[15,240];
+/**
+ * Vorgeschlagene Kochzeit in Minuten: 90, wenn Pilsner Malz (PILS_MALTS) mindestens 50 % der Schuettung ausmacht
+ * (DMS-Vorstufen muessen ausgetrieben werden), sonst 60.
+ */
+function autoBoilMinutes(){
+  const pils=state.grist.filter(g=>PILS_MALTS.includes(g.id)).reduce((a,g)=>a+(+g.pct||0),0);
+  return pils>=50?90:60;
+}
+/** Kochzeit in Minuten: eigene Angabe (state.boil) oder der Vorschlag (autoBoilMinutes). */
+function boilMinutes(){
+  const b=+state.boil;
+  return state.boil!=null&&isFinite(b)&&b>0?Math.min(BOIL_MIN[1],Math.max(BOIL_MIN[0],b)):autoBoilMinutes();
+}
+
