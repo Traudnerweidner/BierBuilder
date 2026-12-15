@@ -155,7 +155,8 @@ in `index.html`:
 4. `ui/`    Darstellung
 5. `report/`  Brautag-Ablauf und PDF
 6. `features/`  Speichern, Brauzettel, Einkauf, Braukasten
-7. `main.js`  zuletzt, denn es verbindet alles
+7. `ui/nav.js`  Tab-Navigation (nach `features/`, weil sie deren Funktionen nutzt)
+8. `main.js`  zuletzt, denn es verbindet alles
 
 ## Wo ändere ich was?
 
@@ -246,12 +247,12 @@ oder direkt `node --test "tests/*.test.js"`.
 | Bittere | Tinseth; Whirlpool mit Temperaturfaktor; Pellets/Cryo +10 % gegenüber Dolden (pro Gabe); Vorderwürze = ganze Kochzeit × 1,1; No-Chill: +20 min wirksame Zeit für Koch-, Vorderwürze- und Whirlpoolgaben (Faustwert) |
 | Zusätze | Extrakt = Gramm × Extraktanteil, ohne Sudhausausbeute. Im Stil-Modus wird die Malzmenge um diesen Extrakt verringert, im freien Modus steigt die Stammwürze. Farbe wie ein Malz (Morey). |
 | Vergärungsgrad | Herstellerangabe der Hefe, angepasst über die wirksame Verzuckerungstemperatur (Rasten 58–73 °C nach Dauer gewichtet): ±0,75 Prozentpunkte pro °C Abweichung von 66,5 °C, höchstens ±5. Mit Zusätzen: Extraktanteil jedes Zusatzes mit eigenem Vergärungsgrad (Zucker 100 %, Laktose 0 %, Maltodextrin 10 %, Malzextrakt wie die Würze) |
-| Hopfenöl / Aroma | **Grobes Modell, nur zum Vergleichen:** Ölgehalt der Sorte (ml/100 g) × Menge × Anteil, der im Bier ankommt (Kochen 0,25·e^(−t/10), Vorderwürze 0,02, Whirlpool 0,25–0,40 je nach Temperatur, Dry Hop 0,6; heiße Gaben ×0,5 durch die Gärung, No-Chill ×0,6). Cryo doppelter Ölgehalt. Aromaprofil aus typischen Sortenbeschreibungen. Echte Werte können um den Faktor 2–3 abweichen. |
+| Hopfenöl / Aroma | **Grobes Modell, nur zum Vergleichen:** Ölgehalt der Sorte (ml/100 g) × Menge × Anteil, der im Bier ankommt (Kochen 0,25·e^(−t/10), Vorderwürze 0,02, Whirlpool 0,25–0,40 je nach Temperatur × e^(−t/120), Dry Hop 0,6; heiße Gaben ×0,5 durch die Gärung, No-Chill ×0,6). Cryo doppelter Ölgehalt. Aromaprofil aus typischen Sortenbeschreibungen. Echte Werte können um den Faktor 2–3 abweichen. |
 | Säuren | Milchsäure 80 % 10,66 mEq/ml, Phosphorsäure 10/75/85 % 1,07/12,0/14,6 mEq/ml (bei Maische-pH nur erste Dissoziationsstufe) |
-| Flüssighefe | Zellbedarf wie oben, Packungen zu ca. 100 Mrd. Zellen (frisch) |
 | Rest-CO₂ / Zucker | Rest-CO₂ bei der höchsten Temperatur nach der Gärung (laut Gärplan, mindestens Gärtemperatur), Zucker `(Ziel − Rest)/0,514` g/l |
 | Gärplan | Lagerbiere: Gärung → Lagerung → Abfüllen + 2 Wochen Flaschengärung; Ales: Gärung → Abfüllen + 2 Wochen Flaschengärung → kühle Reifung. „Bis zum Genuss“ enthält alle Schritte. |
 | Hefestarter | Zellbedarf nach White/Zainasheff, Wachstum nach Braukaiser |
+| Flüssighefe | Zellbedarf wie beim Hefestarter, Packungen zu ca. 100 Mrd. Zellen (frisch) |
 
 Die Tests laden die Skripte wie der Browser in einen gemeinsamen Kontext (`tests/helpers/load.js`)
 mit einem minimalen Ersatz für `document` und `localStorage`.
@@ -293,7 +294,7 @@ mit einem Punkt und wird in manchen Programmen erst nach „versteckte Dateien a
 
 - leitet `http://` dauerhaft auf `https://` um,
 - setzt Sicherheits-Header (Content-Security-Policy nur eigene Dateien, `nosniff`, kein Referrer, kein Einbetten in fremde Seiten),
-- liefert `tests/`, `docs/`, `README.md`, `package.json` nicht aus, falls sie versehentlich hochgeladen wurden,
+- liefert `tests/`, `docs/`, `scripts/`, `dist/`, `node_modules/`, `.git*`, `README.md`, `package.json` nicht aus, falls sie versehentlich hochgeladen wurden,
 - verhindert Verzeichnis-Listings, schaltet Komprimierung ein und sorgt dafür, dass Updates sofort ankommen.
 - HSTS ist auskommentiert: erst einschalten, wenn HTTPS einige Tage fehlerfrei läuft.
 
