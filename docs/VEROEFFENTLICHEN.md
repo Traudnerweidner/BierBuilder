@@ -76,4 +76,12 @@ keine `onclick="..."`-Attribute verwenden – `deploy.test.js` prüft das.
 - Als Logo wird nur das selbst gezeichnete Bierglas (SVG in `index.html` und `favicon.svg`) verwendet. Keine Bilder aus dem Internet ohne geklärte Lizenz einbauen.
 - Schrift für Überschriften: `css/fonts/SourceSerif4-Semibold.woff2` (Source Serif 4, SIL Open Font License) ablegen.
   Fehlt die Datei, wird automatisch eine Systemschrift (Charter/Georgia) genommen. Schriften nie von Google Fonts o. Ä. laden.
+  **Lizenz beilegen:** Die SIL Open Font License verlangt, dass der Lizenztext mit der Schrift weitergegeben wird.
+  Deshalb zusammen mit der Schrift `css/fonts/OFL.txt` ablegen (die Lizenzdatei aus dem offiziellen Download von
+  Source Serif 4, GitHub `adobe-fonts/source-serif`, dort `LICENSE.md`, unter dem Namen `OFL.txt` speichern).
+  `npm run dist` kopiert den ganzen Ordner `css` und nimmt beide Dateien mit. Für den Offline-Modus die Schrift zusätzlich in `sw.js` (Liste `FILES`) eintragen.
+- Bilder, Schriften oder Code von anderen nur mit geklärter Lizenz einbauen und die Lizenzbedingungen
+  (Lizenztext, Namensnennung) erfüllen. Beschreibungstexte nicht aus den BJCP-Richtlinien oder von Herstellerseiten
+  kopieren – Zahlenwerte (Stilbereiche, Alphasäure, Malzfarbe) übernehmen ist in Ordnung, Texte selbst formulieren.
+- Neue Marken (Geräte, Malze, Hefen, Programme) in der Aufzählung unter „Marken“ in `impressum.html` ergänzen.
 - E-Mail-Adresse aus dem Impressum regelmäßig abrufen.
