@@ -1,0 +1,8 @@
+# Einheitliche Zeilenenden: im Repository und beim Auschecken immer LF (auch unter Windows).
+* text=auto eol=lf
+
+# Binaerdateien nie veraendern
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.pdf binary
