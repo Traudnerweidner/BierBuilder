@@ -1,10 +1,11 @@
 // ============================================================
 // js/features/backup.js
 // Zweck:    Komplett-Sicherung: alle Daten dieses Browsers (gespeicherte Rezepte, aktuelles Rezept, Geraet,
-//           eigene Geraete, eigene Wasserprofile, Zutatenlager, Farbschema) in EINER Datei sichern und
+//           eigene Geraete, eigene Wasserprofile, Zutatenlager, Sudbuch, Farbschema) in EINER Datei sichern und
 //           wiederherstellen - fuer Backups und den Umzug auf einen anderen Rechner oder Browser.
 // Benoetigt: features/storage.js (STORE, DRAFT_STORE, sanitizeSnapshot, saveDraft), ui/device.js (DEVICE_STORE,
-//           CUSTOM_DEVICE_STORE), ui/water.js (WATER_STORE), features/stock.js (STOCK_STORE), ui/theme.js (THEME_STORE)
+//           CUSTOM_DEVICE_STORE), ui/water.js (WATER_STORE), features/stock.js (STOCK_STORE), ui/theme.js (THEME_STORE),
+//           features/sudbuch.js (LOG_STORE, MAX_LOG) - deshalb wird diese Datei nach sudbuch.js geladen
 // Speicher: legt keine eigenen Schluessel an; schreibt beim Wiederherstellen nur die unten genannten.
 // ============================================================
 /** Kennung und Version des Dateiformats (Version erhoehen, wenn sich der Aufbau aendert). */
@@ -23,6 +24,7 @@ const BACKUP_PARTS={
   geraete:[CUSTOM_DEVICE_STORE,'json'],
   wasser:[WATER_STORE,'json'],
   lager:[STOCK_STORE,'json'],
+  sudbuch:[LOG_STORE,'json'],
   farbschema:[THEME_STORE,'text'],
 };
 
@@ -94,10 +96,11 @@ function parseBackup(text){
   data.geraete=Array.isArray(d.geraete)?d.geraete.slice(0,MAX_CUSTOM_DEVICES):null;
   data.wasser=isObj(d.wasser)?d.wasser:null;
   data.lager=Array.isArray(d.lager)?d.lager.slice(0,500):null;
+  data.sudbuch=Array.isArray(d.sudbuch)?d.sudbuch.slice(0,MAX_LOG):null;
   data.farbschema=typeof d.farbschema==='string'&&THEMES.includes(d.farbschema)?d.farbschema:null;
 
   const counts={rezepte:Object.keys(rez).length,geraete:(data.geraete||[]).length,
-    wasser:data.wasser?Object.keys(data.wasser).length:0,lager:(data.lager||[]).length,entwurf:!!data.entwurf};
+    wasser:data.wasser?Object.keys(data.wasser).length:0,lager:(data.lager||[]).length,sudbuch:(data.sudbuch||[]).length,entwurf:!!data.entwurf};
   const created=typeof o.created==='string'&&!isNaN(Date.parse(o.created))?new Date(o.created):null;
   return {data,created,counts,skipped};
 }
@@ -107,7 +110,7 @@ function backupSummary(c){
   const n=(x,one,many)=>`${x} ${x===1?one:many}`;
   return [n(c.rezepte,'gespeichertes Rezept','gespeicherte Rezepte'),c.entwurf?'das aktuelle Rezept':null,
     n(c.geraete,'eigenes Gerät','eigene Geräte'),n(c.wasser,'eigenes Wasserprofil','eigene Wasserprofile'),
-    n(c.lager,'Lagerposten','Lagerposten')].filter(Boolean).join(', ');
+    n(c.lager,'Lagerposten','Lagerposten'),n(c.sudbuch||0,'Sud im Sudbuch','Sude im Sudbuch')].filter(Boolean).join(', ');
 }
 
 /**
@@ -152,7 +155,7 @@ function importBackupFile(input){
     const when=res.created?` vom ${res.created.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}`:'';
     const skip=res.skipped.length?`\n\nNicht lesbar und ausgelassen: ${res.skipped.length} Rezept(e) (${res.skipped.slice(0,5).join(', ')}${res.skipped.length>5?' …':''}).`:'';
     if(!confirm(`Sicherung${when} wiederherstellen?\n\nEnthalten: ${backupSummary(res.counts)}.${skip}\n\n`+
-      'ACHTUNG: Alle Rezepte, Geräte, Wasserprofile und das Lager in diesem Browser werden durch die Sicherung ersetzt. '+
+      'ACHTUNG: Alle Rezepte, Geräte, Wasserprofile, das Lager und das Sudbuch in diesem Browser werden durch die Sicherung ersetzt. '+
       'Tipp: Vorher mit „Alles sichern“ den jetzigen Stand sichern.')) return;
     state.draftOn=false; // verhindert, dass das aktuelle Rezept den wiederhergestellten Entwurf ueberschreibt
     if(!writeBackupData(res.data)){

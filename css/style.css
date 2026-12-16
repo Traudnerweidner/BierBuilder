@@ -193,6 +193,11 @@ details>.sect-desc{margin-top:.3rem}
 .legal .back{display:inline-block;margin:.5rem 0}
 .ph{background:#ffe066;color:#2a211a;padding:0 .2rem;border-radius:2px}
 
+/* ---------- Sudbuch (Tab 8, js/features/sudbuch.js) ---------- */
+#logDetail .row>div{flex:1 1 140px}
+#logDetail .row>div.lg-name{flex:2 1 200px}
+#logDetail textarea{width:100%;box-sizing:border-box;font:inherit}
+
 /* ---------- Brautag-Modus (Vollbild am Kessel, js/features/brewmode.js) ---------- */
 .bm{position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .bm[hidden]{display:none}

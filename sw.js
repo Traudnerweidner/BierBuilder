@@ -18,7 +18,7 @@ const FILES=[
   'js/ui/theme.js','js/ui/a11y.js','js/ui/render.js',
   'js/report/css.js','js/report/charts.js','js/report/report.js',
   'js/features/storage.js','js/features/brauzettel.js','js/features/shop.js','js/features/stock.js','js/features/calendar.js',
-  'js/features/tools.js','js/features/beerxml.js','js/features/backup.js','js/features/brewmode.js','js/features/offline.js',
+  'js/features/tools.js','js/features/beerxml.js','js/features/backup.js','js/features/brewmode.js','js/features/sudbuch.js','js/features/offline.js',
   'js/ui/nav.js','js/main.js',
 ];
 const NET_TIMEOUT_MS=4000;

@@ -20,6 +20,7 @@
     <button type="button" role="tab" aria-controls="tab-brautag" data-tab="brautag">5 Brautag</button>
     <button type="button" role="tab" aria-controls="tab-einkauf" data-tab="einkauf">6 Einkauf &amp; Rezepte</button>
     <button type="button" role="tab" aria-controls="tab-braukasten" data-tab="braukasten">7 Braukasten</button>
+    <button type="button" role="tab" aria-controls="tab-sudbuch" data-tab="sudbuch">8 Sudbuch</button>
   </nav>
   <div class="mini" id="navMini"></div>
   <div id="themeSeg" class="theme-seg" role="radiogroup" aria-label="Farbschema">
@@ -363,7 +364,7 @@
 
 <h2>Datensicherung</h2>
 <p class="sect-desc">Sichert alle Daten dieses Browsers in einer Datei: gespeicherte Rezepte, das aktuelle Rezept, eigene Geräte,
-  eigene Wasserprofile, Zutatenlager und Farbschema. Damit ziehst du auf einen anderen Rechner um oder holst alles zurück,
+  eigene Wasserprofile, Zutatenlager, Sudbuch und Farbschema. Damit ziehst du auf einen anderen Rechner um oder holst alles zurück,
   nachdem der Browser-Speicher gelöscht wurde.</p>
 <div class="card">
   <p>
@@ -612,6 +613,20 @@
 </div>
 </section>
 
+<section class="panel" id="tab-sudbuch">
+<p class="intro">Dein Brautagebuch: Jeder Sud mit den geplanten und den gemessenen Werten, Notizen und Bewertung.
+  Aus den Messungen berechnet das Tool die echte Sudhausausbeute und Verdampfung deiner Anlage – so werden die
+  nächsten Rezepte genauer.</p>
+<h2>Sude</h2>
+<p class="sect-desc">Am Brautag das aktuelle Rezept als Sud eintragen (geht auch am Ende des Brautag-Modus), danach die Messwerte ergänzen.
+  Die Sude liegen nur in diesem Browser – „Alles sichern“ im Tab „Einkauf &amp; Rezepte“ nimmt sie mit.</p>
+<div class="card">
+  <p><button id="logAdd" type="button" class="primary">Aktuelles Rezept als Sud eintragen</button></p>
+  <div id="logList"></div>
+</div>
+<div id="logDetail" class="card" style="margin-top:.6rem;display:none"></div>
+</section>
+
 <footer class="site-footer">
   Alle Werte sind Richtwerte und Näherungen – ohne Gewähr, bitte mit eigenen Messungen abgleichen.<br>
   Genannte Marken, Braugeräte und Biere gehören ihren Inhabern. Es besteht keine Verbindung zu den Herstellern oder Brauereien.<br>
@@ -668,6 +683,7 @@
 <script src="js/features/calendar.js"></script>
 <script src="js/features/tools.js"></script>
 <script src="js/features/beerxml.js"></script>
+<script src="js/features/sudbuch.js"></script>
 <script src="js/features/backup.js"></script>
 <script src="js/features/brewmode.js"></script>
 <script src="js/features/offline.js"></script>
