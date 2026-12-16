@@ -104,9 +104,8 @@ Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NE
 ```
 BierApp/
 ├── index.html              Seitenaufbau (nur HTML, lädt CSS und Skripte)
-├── impressum.html          Impressum (Platzhalter ausfüllen!)
-├── Trinkwasser-Analysewerte.pdf  Quelle der Nürnberger Wasserwerte (N-ERGIE-Analyse, wird nicht hochgeladen)
-├── datenschutz.html        Datenschutzerklärung (Platzhalter ausfüllen!)
+├── impressum.html          Impressum (Vorlage, Angaben aus rechtstexte.local.json)
+├── datenschutz.html        Datenschutzerklärung (Vorlage, Angaben aus rechtstexte.local.json)
 ├── favicon.svg             Browser-Icon (selbst gezeichnetes Bierglas, kein fremdes Bild)
 ├── icon-maskable.svg       App-Symbol mit Rand für die Installation als App
 ├── manifest.webmanifest    App-Beschreibung für die Installation (PWA)
