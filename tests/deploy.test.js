@@ -71,3 +71,51 @@ test('privacy policy describes a German host only (no US transfer)', () => {
   assert.match(ds, /Server stehen in Deutschland/);
   assert.match(ds, /Art\. 28 DSGVO/);
 });
+
+const { fillLegal, checkLegal } = require('../scripts/dist');
+const LEGAL = {
+  name: 'Erika <Muster>', strasse: 'Hauptstr. 1', plzOrt: '91325 Adelsdorf', email: 'erika@example.de',
+  telefon: '', hoster: 'Beispiel Hosting GmbH, Musterweg 2, 12345 Musterstadt',
+  logs: 'Die Server-Logdateien werden nach 7 Tagen automatisch gelöscht.',
+};
+
+test('legal pages in the repo are templates (personal data only via rechtstexte.local.json)', () => {
+  for (const p of ['impressum.html', 'datenschutz.html']) {
+    assert.match(read(p), /class="ph" data-ph="name"/, `${p} must keep its placeholders`);
+  }
+  assert.match(read('.gitignore'), /^rechtstexte\.local\.json$/m, 'local legal data must be ignored by git');
+  const example = JSON.parse(read('docs/rechtstexte.beispiel.json'));
+  assert.doesNotThrow(() => checkLegal(example));
+});
+
+test('dist fills the legal pages from the local data and leaves the sources untouched', () => {
+  const before = ['impressum.html', 'datenschutz.html'].map(read);
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'bierapp-dist-'));
+  try {
+    const r = buildDist(out, LEGAL);
+    assert.deepEqual(r.open, [], 'no placeholders or note boxes left');
+    const imp = fs.readFileSync(path.join(out, 'impressum.html'), 'utf8');
+    const ds = fs.readFileSync(path.join(out, 'datenschutz.html'), 'utf8');
+    assert.match(imp, /Erika &lt;Muster&gt;<br>/, 'values are HTML-escaped');
+    assert.match(imp, /© 2026 Erika &lt;Muster&gt;/);
+    assert.doesNotMatch(imp, /Telefon:/, 'empty phone removes the line');
+    assert.doesNotMatch(imp + ds, /AUSFUELLEN|data-ph|note-box/);
+    assert.match(ds, /Beispiel Hosting GmbH, Musterweg 2/);
+    assert.match(ds, /nach 7 Tagen automatisch gelöscht/);
+    assert.deepEqual(['impressum.html', 'datenschutz.html'].map(read), before, 'sources unchanged');
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('dist without local data keeps placeholders and reports them; incomplete data is refused', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'bierapp-dist-'));
+  try {
+    assert.deepEqual(buildDist(out, null).open, ['impressum.html', 'datenschutz.html']);
+    assert.throws(() => buildDist(out, { ...LEGAL, hoster: '' }), /fehlende Angaben: hoster/);
+    assert.throws(() => checkLegal({ ...LEGAL, name: '[Vorname Nachname]' }), /fehlende Angaben: name/);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+  assert.match(fillLegal(read('impressum.html'), { ...LEGAL, telefon: '0911 123' }), /Telefon: 0911 123/);
+});

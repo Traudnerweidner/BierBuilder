@@ -15,24 +15,26 @@
 <h1>Impressum</h1>
 
 <!--
-  AUSFUELLEN: Alle gelb markierten Platzhalter (class="ph") durch echte Angaben ersetzen
-  und danach das <span class="ph"> entfernen. Diesen Kommentar und den Hinweis-Kasten unten loeschen.
+  AUSFUELLEN: Die Angaben NICHT hier eintragen (das Repository ist oeffentlich), sondern in der lokalen
+  Datei rechtstexte.local.json (Vorlage: docs/rechtstexte.beispiel.json, steht in .gitignore).
+  npm run dist setzt sie in die Platzhalter (data-ph) ein und entfernt diesen Kommentar und den Hinweis-Kasten.
+  Anleitung: docs/VEROEFFENTLICHEN.md
 -->
-<p class="note-box"><b>Vor dem Veröffentlichen:</b> alle <span class="ph">gelb markierten</span> Platzhalter ausfüllen und diesen Kasten löschen.</p>
+<p class="note-box"><b>Vorlage:</b> Die <span class="ph">gelb markierten</span> Platzhalter füllt <code>npm run dist</code> aus <code>rechtstexte.local.json</code>; dabei verschwindet auch dieser Kasten.</p>
 
 <h2>Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
 <p>
-  <span class="ph">[Vorname Nachname]</span><br>
-  <span class="ph">[Straße Hausnummer]</span><br>
-  <span class="ph">[PLZ Ort]</span><br>
+  <span class="ph" data-ph="name">[Vorname Nachname]</span><br>
+  <span class="ph" data-ph="strasse">[Straße Hausnummer]</span><br>
+  <span class="ph" data-ph="plzOrt">[PLZ Ort]</span><br>
   Deutschland
 </p>
 <p><small>Eine ladungsfähige Anschrift ist Pflicht; ein Postfach reicht nicht. Wer die Privatadresse nicht veröffentlichen möchte, kann eine c/o-Adresse oder einen Impressums-Service nutzen.</small></p>
 
 <h2>Kontakt</h2>
 <p>
-  E-Mail: <span class="ph">[name@example.de]</span><br>
-  Telefon: <span class="ph">[optional: Telefonnummer]</span>
+  E-Mail: <span class="ph" data-ph="email">[name@example.de]</span><br>
+  Telefon: <span class="ph" data-ph="telefon">[optional: Telefonnummer]</span>
 </p>
 
 <h2>Haftung für Inhalte</h2>
@@ -50,7 +52,7 @@ Es besteht keine geschäftliche Verbindung zu den Herstellern oder Brauereien, u
 geprüft noch unterstützt.</p>
 
 <h2>Urheberrecht</h2>
-<p>Programmcode und Texte dieser Seite: © 2026 <span class="ph">[Vorname Nachname]</span>.
+<p>Programmcode und Texte dieser Seite: © 2026 <span class="ph" data-ph="name">[Vorname Nachname]</span>.
 Das Logo (stilisiertes Bierglas) ist selbst gezeichnet.</p>
 
 <h2>Hinweis für Hausbrauer</h2>

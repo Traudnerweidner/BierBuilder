@@ -15,24 +15,24 @@
 <h1>Datenschutzerklärung</h1>
 
 <!--
-  AUSFUELLEN:
-  1. Alle gelb markierten Platzhalter (class="ph") ersetzen und das <span class="ph"> entfernen.
-  2. Abschnitt 3: Name/Anschrift des Hosters und die Speicherdauer der Logs eintragen
-     (steht im Kundenmenue oder in der Datenschutzerklaerung des Hosters). Besucherstatistik des Hosters AUS lassen.
-  3. Vertrag zur Auftragsverarbeitung (AVV) im Kundenmenue des Hosters abschliessen.
-  4. Diesen Kommentar und den Hinweis-Kasten loeschen.
+  AUSFUELLEN: Die Angaben NICHT hier eintragen (das Repository ist oeffentlich), sondern in der lokalen
+  Datei rechtstexte.local.json (Vorlage: docs/rechtstexte.beispiel.json, steht in .gitignore).
+  npm run dist setzt sie in die Platzhalter (data-ph) ein und entfernt diesen Kommentar und den Hinweis-Kasten.
+  Abschnitt 3: Name/Anschrift des Hosters und die Speicherdauer der Logs stehen im Kundenmenue oder in der
+  Datenschutzerklaerung des Hosters. Besucherstatistik des Hosters AUS lassen, Vertrag zur Auftragsverarbeitung
+  (AVV) im Kundenmenue abschliessen. Anleitung: docs/VEROEFFENTLICHEN.md
   Die Erklaerung passt nur, solange die Seite keine externen Inhalte (Schriften, CDNs, Karten, Videos),
   kein Tracking und kein Kontaktformular nutzt. Wird so etwas ergaenzt, muss sie erweitert werden.
 -->
-<p class="note-box"><b>Vor dem Veröffentlichen:</b> alle <span class="ph">gelb markierten</span> Platzhalter ausfüllen,
-den Vertrag zur Auftragsverarbeitung mit dem Hoster abschließen und diesen Kasten löschen.</p>
+<p class="note-box"><b>Vorlage:</b> Die <span class="ph">gelb markierten</span> Platzhalter füllt <code>npm run dist</code> aus <code>rechtstexte.local.json</code>;
+dabei verschwindet auch dieser Kasten. Vorher den Vertrag zur Auftragsverarbeitung mit dem Hoster abschließen.</p>
 
 <h2>1. Verantwortlicher</h2>
 <p>
-  <span class="ph">[Vorname Nachname]</span><br>
-  <span class="ph">[Straße Hausnummer]</span><br>
-  <span class="ph">[PLZ Ort]</span><br>
-  E-Mail: <span class="ph">[name@example.de]</span>
+  <span class="ph" data-ph="name">[Vorname Nachname]</span><br>
+  <span class="ph" data-ph="strasse">[Straße Hausnummer]</span><br>
+  <span class="ph" data-ph="plzOrt">[PLZ Ort]</span><br>
+  E-Mail: <span class="ph" data-ph="email">[name@example.de]</span>
 </p>
 
 <h2>2. Das Wichtigste in Kürze</h2>
@@ -53,12 +53,12 @@ fehlerfreien Bereitstellung der Seite. Eine Zusammenführung mit anderen Daten o
 Werbezwecken findet nicht statt.</p>
 
 <h3>Hosting-Anbieter</h3>
-<p>Die Seite wird gehostet bei: <span class="ph">[Name des Anbieters, Rechtsform, Anschrift – z. B. „Beispiel Hosting GmbH, Musterstraße 1, 12345 Musterstadt“]</span>.
+<p>Die Seite wird gehostet bei: <span class="ph" data-ph="hoster">[Name des Anbieters, Rechtsform, Anschrift – z. B. „Beispiel Hosting GmbH, Musterstraße 1, 12345 Musterstadt“]</span>.
 Die Server stehen in Deutschland; eine Übermittlung der Daten in Länder außerhalb der EU findet nicht statt.
 Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.</p>
-<p>Die Server-Logdateien werden nach <span class="ph">[Anzahl]</span> Tagen automatisch gelöscht
-<span class="ph">[Wert aus dem Kundenmenü bzw. der Datenschutzerklärung des Hosters; falls der Hoster die IP-Adressen
-anonymisiert, stattdessen: „Die IP-Adressen werden vom Hoster gekürzt bzw. anonymisiert gespeichert.“]</span>.
+<p><span class="ph" data-ph="logs">[Satz zur Speicherdauer der Server-Logs, z. B. „Die Server-Logdateien werden nach 7 Tagen automatisch gelöscht.“ –
+Wert aus dem Kundenmenü bzw. der Datenschutzerklärung des Hosters; falls der Hoster die IP-Adressen
+anonymisiert, stattdessen: „Die IP-Adressen werden vom Hoster gekürzt bzw. anonymisiert gespeichert.“]</span>
 Eine Besucherstatistik des Hosters ist nicht aktiviert.</p>
 
 <h2>4. Speicherung im Browser (localStorage und Cache)</h2>

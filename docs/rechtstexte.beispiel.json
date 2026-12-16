@@ -1,0 +1,9 @@
+{
+  "name": "Vorname Nachname",
+  "strasse": "Straße Hausnummer",
+  "plzOrt": "12345 Ort",
+  "email": "name@example.de",
+  "telefon": "",
+  "hoster": "Beispiel Hosting GmbH, Musterstraße 1, 12345 Musterstadt",
+  "logs": "Die Server-Logdateien werden nach 7 Tagen automatisch gelöscht."
+}
