@@ -7,7 +7,7 @@
 // ============================================================
 
 /** Namen aller Tabs in der Reihenfolge des Brauablaufs. */
-const TABS=['start','rezept','wasser','maischen','brautag','einkauf','braukasten'];
+const TABS=['start','rezept','wasser','maischen','brautag','einkauf','braukasten','sudbuch'];
 
 /**
  * Zeigt den Tab mit dem Namen id und blendet alle anderen aus.

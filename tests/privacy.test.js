@@ -43,7 +43,7 @@ test('service worker only fetches from its own origin', () => {
 });
 
 test('localStorage keys match the list in datenschutz.html', () => {
-  const declared = new Set(['brau-rezepte-g30', 'bierapp-device', 'bierapp-tab', 'bierapp-devices', 'bierapp-entwurf', 'bierapp-wasser', 'bierapp-lager', 'bierapp-theme', 'bierapp-brautag']);
+  const declared = new Set(['brau-rezepte-g30', 'bierapp-device', 'bierapp-tab', 'bierapp-devices', 'bierapp-entwurf', 'bierapp-wasser', 'bierapp-lager', 'bierapp-theme', 'bierapp-brautag', 'bierapp-sudbuch']);
   const privacy = fs.readFileSync(path.join(ROOT, 'datenschutz.html'), 'utf8');
   declared.forEach(k => assert.match(privacy, new RegExp(`<code>${k}</code>`), k));
   const js = files.filter(f => f.endsWith('.js')).map(f => fs.readFileSync(f, 'utf8')).join('\n');

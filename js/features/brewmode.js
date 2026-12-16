@@ -96,7 +96,8 @@ function brewSteps(){
   // 8 Fertig
   add('fertig','Geschafft!',
     `<p>Der Brautag ist durch. Erwartet: Restextrakt ca. ${bmNum(f.fgP)} °P, ${bmNum(f.abv)} % Alkohol.</p>`+
-    `<p>Gärplan und Kalender-Export findest du im Tab „Maischen &amp; Gärung“.</p>`);
+    `<p>Gärplan und Kalender-Export findest du im Tab „Maischen &amp; Gärung“.</p>`+
+    `<p><button type="button" id="bmLog">Im Sudbuch eintragen</button> <small>Danach im Tab „Sudbuch“ die Messwerte ergänzen.</small></p>`);
   return steps;
 }
 
@@ -161,6 +162,8 @@ function bmRender(){
   $('bmPos').textContent=`Schritt ${BM.i+1} von ${n}`;
   $('bmTitle').innerHTML=s.title;
   $('bmText').innerHTML=s.html;
+  const lb=$('bmLog');
+  if(lb) lb.onclick=()=>{ if(typeof createLogEntry==='function'&&createLogEntry()){ lb.disabled=true; lb.textContent='Im Sudbuch eingetragen ✓'; if(typeof renderLog==='function') renderLog(); } };
   $('bmEvents').innerHTML=s.events.length?s.events.map((e,k)=>`<li class="${BM.fired.includes(k)?'done':''}"><span>${e.when||(e.at?'nach '+fmtClock(e.at):'sofort')}</span> ${e.text}</li>`).join(''):'';
   $('bmClock').style.display=s.min?'':'none';
   $('bmStart').style.display=s.min?'':'none';

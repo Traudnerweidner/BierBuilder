@@ -59,7 +59,7 @@ Einstellbar pro Gerät:
 
 ## Funktionen
 
-Die App ist in sieben Tabs aufgeteilt, die der Reihenfolge des Brauens folgen. Jeder Tab beginnt mit einer kurzen
+Die App ist in acht Tabs aufgeteilt, die der Reihenfolge des Brauens folgen. Jeder Tab beginnt mit einer kurzen
 Einleitung, jeder Abschnitt und jeder Hilfsrechner hat eine Ein-Satz-Beschreibung.
 
 | Tab | Inhalt |
@@ -69,8 +69,9 @@ Einleitung, jeder Abschnitt und jeder Hilfsrechner hat eine Ein-Satz-Beschreibun
 | **3 Wasser** | Ausgangswasser mit Profilen (Nürnberg Zentral/Nord/Süd/Ost nach N-ERGIE-Analyse 2026, Adelsdorf, München, Pilsen, Dortmund, Wien, Burton, London, Dublin, Edinburgh, Osmose) und eigenen gespeicherten Profilen, Osmose-Anteil, Brausalze (inkl. Magnesiumchlorid, Kalk, Kalkhydrat), Säure wählbar (Milchsäure 80 %, Phosphorsäure 10/75/85 %) bzw. Sauermalz, berechneter Maische-pH und automatische Wasser-Empfehlung zum Stil. |
 | **4 Maischen & Gärung** | Rasten (anpassbar), Einmaischtemperatur, Gärtemperatur zur gewählten Hefe, Gärplan Tag für Tag mit Datum ab dem Brautag und **Kalender-Export (.ics)**, Lagerzeit, Karbonisierung (Zucker für Flaschen, Fassdruck). |
 | **5 Brautag** | Kompletter Ablauf mit Diagrammen (Temperaturkurve, Hopfengaben, Gärplan), Zusätze und Aroma-Schätzung, Export als PDF über den Druckdialog. **Brautag-Modus**: Vollbild für den Kessel, Schritt für Schritt (Wasser, Einmaischen, jede Rast, Läutern, Kochen, Whirlpool, Anstellen) mit großem Timer; jede Hopfen- und Zusatzgabe meldet sich zur richtigen Minute mit Ton, Vibration und Hinweis. Der Bildschirm bleibt an (Wake Lock), Schritt und Timer überstehen das Neuladen der Seite. |
-| **6 Einkauf & Rezepte** | Rezepte speichern/laden/löschen, JSON-Export/-Import, druckbarer Brauzettel zum Abhaken. **Datensicherung**: alle Daten des Browsers (Rezepte, aktuelles Rezept, Geräte, Wasserprofile, Lager, Farbschema) mit „Alles sichern“ in eine Datei und von dort wiederherstellen. **Zutatenlager** (Malz, Hopfen, Hefe, Zusätze) mit Abbuchen nach dem Brautag. Einkaufsliste mit Sicherheitszuschlag, Hopfen-Packungsgrößen, Flaschenanzahl und Abzug des Lagerbestands – zum Abhaken, Kopieren und Drucken. |
+| **6 Einkauf & Rezepte** | Rezepte speichern/laden/löschen, JSON-Export/-Import, druckbarer Brauzettel zum Abhaken. **Datensicherung**: alle Daten des Browsers (Rezepte, aktuelles Rezept, Geräte, Wasserprofile, Lager, Sudbuch, Farbschema) mit „Alles sichern“ in eine Datei und von dort wiederherstellen. **Zutatenlager** (Malz, Hopfen, Hefe, Zusätze) mit Abbuchen nach dem Brautag. Einkaufsliste mit Sicherheitszuschlag, Hopfen-Packungsgrößen, Flaschenanzahl und Abzug des Lagerbestands – zum Abhaken, Kopieren und Drucken. |
 | **7 Braukasten** | Hilfsrechner (per Knopf mit den Rezeptwerten vorbelegt): Sudhausausbeute, Alphasäure, °P/SG/Brix, IBU-Einzelrechner, Hopfenalterung, Aräometer-Korrektur, Refraktometer, Alkohol & Vergärungsgrad, Verdünnen/Aufstärken, Hefestarter, Strike-Wasser, Verdampfungsrate, Priming-Zucker, Karbonisierungsdruck, Farbumrechnung, Rezeptwerte in allen Einheiten. |
+| **8 Sudbuch** | Jeder gebraute Sud mit Planwerten (aus dem Rezept beim Eintragen), gemessenen Ist-Werten (Würze vor/nach dem Kochen, Stammwürze, Menge im Gärbehälter, Restextrakt), Notizen und Bewertung. Vergleich Plan/Ist mit berechneter Sudhausausbeute, Verdampfung, Alkohol und Vergärungsgrad; gemessene Ausbeute per Knopf ins Rezept, Verdampfung ins Gerät übernehmen; Rezept eines Suds wieder laden. Eintragen auch am Ende des Brautag-Modus. |
 
 **Bedienung:** Farbschema direkt wählbar über drei Knöpfe oben rechts (◐ automatisch, ☀ hell, ☾ dunkel), „Rückgängig“ nach dem Löschen einer Zeile
 (Malz, Hopfen, Zusatz, Rast; auch Strg+Z), Tabs mit Pfeiltasten bedienbar, Beschriftungen mit den Feldern verknüpft,
@@ -92,7 +93,7 @@ Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NE
   ersetzt nicht das Speichern unter einem Namen.
 - Speichern unter einem schon vorhandenen Namen fragt vor dem Überschreiben nach.
 - Weitere Schlüssel: eigene Wasserprofile `bierapp-wasser`, Zutatenlager `bierapp-lager`, Farbschema `bierapp-theme`,
-  Fortschritt im Brautag-Modus `bierapp-brautag` (wird beim Abschließen gelöscht),
+  Fortschritt im Brautag-Modus `bierapp-brautag` (wird beim Abschließen gelöscht), Sudbuch `bierapp-sudbuch`,
   zuletzt geöffneter Tab `bierapp-tab`. Alle stehen in `datenschutz.html`.
 - Importierte Rezepte werden vor dem Laden geprüft. Dateien mit unbekanntem Stil, Malz oder Hopfen
   werden abgelehnt, ungültige Werte verworfen.
@@ -127,7 +128,7 @@ BierApp/
     ├── calc/               Berechnungen ohne Oberfläche
     ├── ui/                 Darstellung einzelner Abschnitte der Seite
     ├── report/             Brautag-Ablauf, Diagramme (SVG), PDF-Export
-    ├── features/           Speichern, Datensicherung, Brautag-Modus, BeerXML-Import/-Export, Offline/Installation, Brauzettel, Einkaufshilfe, Braukasten
+    ├── features/           Speichern, Datensicherung, Brautag-Modus, Sudbuch, BeerXML-Import/-Export, Offline/Installation, Brauzettel, Einkaufshilfe, Braukasten
     └── main.js             Start: Events anschließen, erste Darstellung
 ```
 
@@ -257,6 +258,7 @@ oder direkt `node --test "tests/*.test.js"`.
 | `water.test.js` | Ionen, Salze, Maische-pH, Wassermengen |
 | `fermentation.test.js` | Rest-CO₂, Priming-Zucker, Alkohol, Vergärungsgrad, Gärplan |
 | `storage.test.js` | Import-Prüfung, Dateiname, localStorage-Fehler |
+| `sudbuch.test.js` | Sudbuch: Planwerte beim Eintragen, Sudhausausbeute/Verdampfung/Alkohol/Vergärungsgrad aus Messwerten, fehlende oder unmögliche Werte, Prüfung gespeicherter Einträge, Eingaben speichern, Escaping, Übernehmen ins Rezept/Gerät, Rezept laden, Löschen, Eintragen aus dem Brautag-Modus |
 | `brewmode.test.js` | Brautag-Modus: Schritte aus dem Rezept, Zeitpunkte der Koch-/Whirlpoolgaben, Vorderwürze beim Läutern, Gerät ohne Nachguss, Escaping, Timer mit Pause und Endalarm, Fortsetzen nach Neuladen, Rückfrage beim Schrittwechsel, Abschließen |
 | `backup.test.js` | Komplett-Sicherung: Inhalt, Rundreise in einen leeren Browser, Ersetzen, ungültige Rezepte auslassen, fremde/neuere Dateien ablehnen, Zurückrollen bei vollem Speicher, Rückfrage, Hinweis beim Rezept-Import |
 | `brauzettel.test.js` | Escaping im gedruckten Brauzettel |

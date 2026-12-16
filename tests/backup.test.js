@@ -20,6 +20,7 @@ function appWithData() {
   app.store.set('bierapp-lager', JSON.stringify([{ t: 'malt', id: 'pils', amt: 5 }]));
   app.store.set('bierapp-theme', 'dark');
   app.store.set('bierapp-tab', 'wasser');
+  app.ev('createLogEntry()');
   return app;
 }
 
@@ -29,7 +30,7 @@ test('backup contains format, version, date and all parts (not the last open tab
   assert.equal(b.format, 'bierapp-backup');
   assert.equal(b.version, 1);
   assert.equal(b.created, '2026-12-15T10:00:00.000Z');
-  assert.deepEqual(Object.keys(b.data).sort(), ['entwurf', 'farbschema', 'geraet', 'geraete', 'lager', 'rezepte', 'wasser']);
+  assert.deepEqual(Object.keys(b.data).sort(), ['entwurf', 'farbschema', 'geraet', 'geraete', 'lager', 'rezepte', 'sudbuch', 'wasser']);
   assert.deepEqual(Object.keys(b.data.rezepte).sort(), ['Mein Helles', 'Pils 2026']);
   assert.equal(b.data.entwurf.style, 'pils', 'current recipe is saved as draft first');
   assert.deepEqual(b.data.geraete, [DEVICE]);
@@ -44,10 +45,10 @@ test('round trip: backup restored in an empty browser brings everything back', (
   const dst = full();
   dst.ctx.__t = text;
   const res = dst.json('parseBackup(__t)');
-  assert.deepEqual(res.counts, { rezepte: 2, geraete: 1, wasser: 1, lager: 1, entwurf: true });
+  assert.deepEqual(res.counts, { rezepte: 2, geraete: 1, wasser: 1, lager: 1, sudbuch: 1, entwurf: true });
   assert.deepEqual(res.skipped, []);
   assert.equal(dst.ev('writeBackupData(parseBackup(__t).data)'), true);
-  for (const k of ['brau-rezepte-g30', 'bierapp-entwurf', 'bierapp-device', 'bierapp-devices', 'bierapp-wasser', 'bierapp-lager', 'bierapp-theme']) {
+  for (const k of ['brau-rezepte-g30', 'bierapp-entwurf', 'bierapp-device', 'bierapp-devices', 'bierapp-wasser', 'bierapp-lager', 'bierapp-sudbuch', 'bierapp-theme']) {
     assert.ok(dst.store.has(k), k);
   }
   // Neustart mit den wiederhergestellten Daten: alle Ladefunktionen finden ihre Daten.
@@ -57,6 +58,7 @@ test('round trip: backup restored in an empty browser brings everything back', (
   assert.equal(after.json('loadCustomDevices()')[0].name, 'Garage');
   assert.equal(after.json('loadOwnWater()').wadels.n, 'Adelsdorf');
   assert.equal(after.json('loadStock()')[0].amt, 5);
+  assert.equal(after.json('loadLog()').length, 1, 'brew log comes back');
   assert.equal(after.ev(`restoreDraft()`), true);
   assert.equal(after.ev('state.style'), 'pils');
 });
@@ -124,7 +126,7 @@ test('restore via file field: asks first, writes and reloads; cancel changes not
   app.ctx.__input = { files: [{ name: 'b.json', text: () => Promise.resolve(text) }], value: 'x' };
   app.ev('importBackupFile(__input)');
   await tick();
-  assert.match(question, /2 gespeicherte Rezepte, das aktuelle Rezept, 1 eigenes Gerät, 1 eigenes Wasserprofil, 1 Lagerposten/);
+  assert.match(question, /2 gespeicherte Rezepte, das aktuelle Rezept, 1 eigenes Gerät, 1 eigenes Wasserprofil, 1 Lagerposten, 1 Sud im Sudbuch/);
   assert.match(question, /ersetzt/);
   assert.equal(reloads, 0);
   assert.equal(app.store.has('bierapp-devices'), false, 'cancel writes nothing');

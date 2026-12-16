@@ -13,7 +13,7 @@ const section = id => {
 
 test('Start: device, one window with two ways (template / own) and load+import at the end', () => {
   const tabs = [...html.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]);
-  assert.deepEqual(tabs, ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten']);
+  assert.deepEqual(tabs, ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten', 'sudbuch']);
   const s = section('start');
   assert.match(s, /Schritt 1 · Braugerät/);
   assert.match(s, /id="device"/);
@@ -36,7 +36,7 @@ test('Start: device, one window with two ways (template / own) and load+import a
 });
 
 test('every tab has an intro and every section heading a short description', () => {
-  for (const id of ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten']) {
+  for (const id of ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten', 'sudbuch']) {
     assert.match(section(id), /<p class="intro">/, `intro in ${id}`);
   }
   const h2 = [...html.matchAll(/<h2>([^<]+)<\/h2>\s*\n(.*)/g)].filter(m => !/Braukasten/.test(m[1]));
