@@ -119,6 +119,17 @@ b.ok::before{content:"✓ "} b.warn::before{content:"⚠ "} b.bad::before{conten
 @media (max-width:760px){
   .topbar{margin:-1rem -.5rem 1rem;gap:.6rem}
   .tabs button{padding:.4rem .45rem;font-size:.84rem}
+  /* Tabs in einer Zeile, seitlich wischbar; Logo und Farbschema darueber */
+  .brand{order:1;flex:1 1 0;min-width:0;font-size:1.05rem}
+  .brand-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .theme-seg{order:2;margin-left:auto}
+  .tabs{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    margin:0 -.5rem;padding:0 .5rem;scroll-padding:0 .5rem}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;white-space:nowrap}
+  /* Beim Runterscrollen ausblenden, beim Hochscrollen zeigen (js/ui/nav.js, initNavHide) */
+  .topbar{transition:transform .2s ease}
+  .topbar.nav-hidden{transform:translateY(-100%)}
 }
 
 /* ---------- Farbschema-Umschalter ---------- */
@@ -221,7 +232,7 @@ body.bm-open{overflow:hidden}
 .bm-alert[hidden]{display:none}
 .bm-alert button{min-height:2.6rem;min-width:4rem;font-size:1.05rem}
 @keyframes bm-flash{50%{filter:brightness(1.35)}}
-@media (prefers-reduced-motion:reduce){.bm-alert{animation:none}}
+@media (prefers-reduced-motion:reduce){.bm-alert{animation:none}.topbar{transition:none}}
 .bm-all{margin-top:1.2rem}
 .bm-all summary{cursor:pointer;color:var(--muted)}
 .bm-list{padding-left:1.4rem}

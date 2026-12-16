@@ -169,3 +169,15 @@ test('first visit opens the Start tab', () => {
   const app = loadApp({ full: true });
   assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'start');
 });
+
+test('nav: header hides when scrolling down and returns when scrolling up (mobile)', () => {
+  const app = loadApp({ full: true });
+  const d = (y, last, h) => app.ev(`navHideDecision(${y},${last},${h})`);
+  assert.equal(d(30, 0, 80), false, 'near the top the header is always shown');
+  assert.equal(d(400, 300, 80), true, 'scrolling down hides it');
+  assert.equal(d(300, 400, 80), false, 'scrolling up shows it again');
+  assert.equal(d(403, 400, 80), null, 'tiny movements change nothing');
+  const css = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+  assert.match(css, /@media \(max-width:760px\)\{[^@]*\.topbar\.nav-hidden\{transform:translateY\(-100%\)\}/,
+    'hiding only applies on narrow screens');
+});
