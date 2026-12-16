@@ -227,3 +227,15 @@ test('snapshot round trip keeps additions, hop forms, no-chill, boil time and br
   assert.deepEqual(s.adds, [{ id: 'zucker', g: 0, when: 'boil', t: 0 }]);
   assert.equal(s.brewDate, null);
 });
+
+test('legal pages follow the remembered colour scheme', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  for (const page of ['impressum.html', 'datenschutz.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    assert.match(html, /<html[^>]*data-theme="auto"/, page);
+    const head = html.slice(0, html.indexOf('</head>'));
+    assert.match(head, /<script src="js\/ui\/theme\.js"><\/script>/, page);
+  }
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui', 'theme.js'), 'utf8');
+  assert.match(src, /^try\{ applyTheme\(localStorage\.getItem\(THEME_STORE\)/m);
+});

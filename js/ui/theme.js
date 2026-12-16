@@ -26,3 +26,6 @@ function initTheme(){
   applyTheme(t);
   document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
 }
+/** Gemerktes Farbschema sofort beim Laden setzen. Damit stimmt das Schema auch auf Impressum und Datenschutz,
+ *  die nur diese Datei (im <head>) laden und initTheme nicht aufrufen. */
+try{ applyTheme(localStorage.getItem(THEME_STORE)||'auto'); }catch(e){}
