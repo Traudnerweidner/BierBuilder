@@ -6,6 +6,10 @@
     "start": "node scripts/serve.js",
     "start:lan": "node scripts/serve.js --lan",
     "test": "node --test \"tests/*.test.js\"",
+    "test:e2e": "playwright test",
     "dist": "node scripts/dist.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }
