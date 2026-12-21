@@ -2,7 +2,7 @@
 // Prueft den lokalen Testserver (scripts/serve.js): gleiche Header wie die .htaccess, nur Upload-Dateien.
 const test = require('node:test');
 const assert = require('node:assert');
-const { createServer, readHtaccessHeaders, lanAddresses, parseArgs } = require('../scripts/serve');
+const { createServer, readHtaccessHeaders, resolveFile, lanAddresses, parseArgs } = require('../scripts/serve');
 
 async function withServer(fn) {
   const server = createServer();
@@ -49,10 +49,20 @@ test('serve: lists the local network addresses, not loopback or link-local', () 
   assert.deepEqual(lanAddresses(ifaces), ['192.168.178.26', '10.0.0.5']);
 });
 
+test('serve: rejects backslash and traversal paths without blocking valid files', () => {
+  for (const p of ['/js/%2e%2e%5cpackage.json', '/js/..%5cpackage.json', '/js/%2e%2e%5cREADME.md',
+    '/js/%2e%2e/package.json', '/js/..%2fpackage.json', '/README.md']) {
+    assert.equal(resolveFile(p), null, p);
+  }
+  assert.ok(resolveFile('/index.html'), 'normal app files remain available');
+  assert.ok(resolveFile('/js/main.js'), 'normal scripts remain available');
+});
+
 test('serve: developer files and path tricks give 404', async () => {
   await withServer(async base => {
     for (const f of ['README.md', 'package.json', '.htaccess', '.git/config', 'tests/app.test.js', 'scripts/serve.js',
-      'docs/architektur.html', 'js/%2e%2e/package.json', 'js/..%2fpackage.json', 'nope.html']) {
+      'docs/architektur.html', 'js/%2e%2e/package.json', 'js/..%2fpackage.json',
+      'js/%2e%2e%5cpackage.json', 'js/..%5cpackage.json', 'js/%2e%2e%5cREADME.md', 'nope.html']) {
       const r = await fetch(`${base}/${f}`);
       assert.equal(r.status, 404, f);
     }

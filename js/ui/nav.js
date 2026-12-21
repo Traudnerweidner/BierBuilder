@@ -32,7 +32,7 @@ function showTab(id){
 function renderNav(){
   const el=$('navMini'); if(!el) return;
   const f=fermCalc();
-  el.innerHTML=`${STYLES[state.style].n} &middot; <b>${(+$('og').value).toFixed(1)} &deg;P</b> &middot; <b>${f.abv.toFixed(1)} %</b>`;
+  el.innerHTML=`${STYLES[state.style].n} &middot; <b>${f.og.toFixed(1)} &deg;P</b> &middot; <b>${f.abv.toFixed(1)} %</b>`;
 }
 
 /**

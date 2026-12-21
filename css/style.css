@@ -14,6 +14,7 @@
   --acc:#8f4f1c;--acc-d:#713d14;--acc-l:#f2e5d2;--acc-t:#7a4316;--on-acc:#fffaf2;
   --ok:#2f6b2f;--warn:#9a5b00;--bad:#a32020;
   --field:#fffefb;--locked:#eee7da;--own-row:#e8f0e2;
+  --paper-dot:rgba(92,64,35,.075);--card-shadow:rgba(74,52,30,.12);
   --font-head:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
   --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --radius:4px;
@@ -24,6 +25,7 @@
   --acc:#cf8a4c;--acc-d:#e0a067;--acc-l:#2c2f34;--acc-t:#e4a970;--on-acc:#17130f;
   --ok:#7fc98a;--warn:#e2b45c;--bad:#ef8a80;
   --field:#1a1c20;--locked:#131518;--own-row:#1d2a22;
+  --paper-dot:rgba(255,255,255,.035);--card-shadow:rgba(0,0,0,.3);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
@@ -33,21 +35,26 @@
     --acc:#cf8a4c;--acc-d:#e0a067;--acc-l:#2c2f34;--acc-t:#e4a970;--on-acc:#17130f;
     --ok:#7fc98a;--warn:#e2b45c;--bad:#ef8a80;
     --field:#1a1c20;--locked:#131518;--own-row:#1d2a22;
+    --paper-dot:rgba(255,255,255,.035);--card-shadow:rgba(0,0,0,.3);
     color-scheme:dark;
   }
 }
 
 /* ---------- Grundgeruest ---------- */
-body{font-family:var(--font-body);font-size:16px;line-height:1.5;max-width:1000px;margin:1rem auto;padding:0 1rem;color:var(--ink);background:var(--bg)}
+body{font-family:var(--font-body);font-size:16px;line-height:1.5;max-width:1000px;margin:1rem auto;padding:0 1rem;color:var(--ink);
+  background-color:var(--bg);background-image:radial-gradient(var(--paper-dot) .65px,transparent .8px);background-size:7px 7px}
 h1,h2,h3,h4,details.sect>summary{font-family:var(--font-head);font-weight:600;color:var(--ink);letter-spacing:.005em}
 h1{font-size:1.6rem}
 h2,details.sect>summary{font-size:1.35rem;margin:2.2rem 0 .3rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+h2{position:relative}
+h2::after{content:"";position:absolute;left:0;bottom:-1px;width:3.2rem;border-bottom:2px solid var(--acc)}
 h3{font-size:1.08rem}
 a{color:var(--acc-t)}
 small{color:var(--muted)}
 b{font-weight:600}
 .row{display:flex;gap:1rem;flex-wrap:wrap}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;flex:1;min-width:280px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:1.1rem 1.2rem;flex:1;min-width:280px;
+  box-shadow:2px 2px 0 var(--card-shadow)}
 
 /* ---------- Formulare ---------- */
 label{display:block;font-size:.82rem;font-weight:500;margin:.6rem 0 .2rem;color:var(--muted)}
@@ -61,15 +68,14 @@ td input{width:5rem} td select{width:auto}
 
 /* ---------- Knoepfe: schlicht; nur Hauptaktionen (.primary, "Weiter") farbig ---------- */
 button{font:inherit;font-size:.92rem;padding:.4rem .8rem;cursor:pointer;color:var(--ink);background:var(--surface);
-  border:1px solid var(--line-strong);border-radius:3px}
+  border:1px solid var(--line-strong);border-radius:3px;box-shadow:0 1px 0 var(--card-shadow)}
 button:hover{border-color:var(--acc);color:var(--acc-t)}
 button.primary,.next button{background:var(--acc);border-color:var(--acc-d);color:var(--on-acc);font-weight:600}
 button.primary:hover,.next button:hover{background:var(--acc-d);color:var(--on-acc)}
-.recipe{display:block;width:100%;text-align:left;margin:.25rem 0;background:var(--surface);border-color:var(--line)}
-.recipe:hover{background:var(--acc-l)}
 .link-btn{background:none;border:0;color:var(--acc-t);text-decoration:underline;text-underline-offset:2px;padding:0;font-size:inherit}
 .link-btn:hover{background:none;color:var(--acc)}
 .fill-btn{font-size:.82rem;padding:.2rem .55rem}
+.link-btn,.tabs button,.theme-seg button,.seg button,.bm-list button{box-shadow:none}
 
 /* ---------- Umschalter (Segmente) ---------- */
 .seg{display:flex;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;margin:.15rem 0}
@@ -101,9 +107,13 @@ b.ok::before{content:"✓ "} b.warn::before{content:"⚠ "} b.bad::before{conten
 
 /* ---------- Navigation: Kopfleiste mit Tabs ---------- */
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;
-  background:var(--surface);border-bottom:1px solid var(--line-strong);padding:.55rem 1rem 0;margin:-1rem -1rem 1.2rem}
-.brand{display:flex;align-items:center;gap:.5rem;font-family:var(--font-head);font-weight:600;font-size:1.2rem;color:var(--ink);padding-bottom:.55rem}
-.brand-logo{width:26px;height:26px;display:block}
+  background:var(--surface);border-bottom:3px double var(--line-strong);padding:.55rem 1rem 0;margin:-1rem -1rem 1.2rem;
+  box-shadow:0 2px 8px var(--card-shadow)}
+.brand{display:flex;align-items:center;gap:.65rem;font-family:var(--font-head);font-weight:600;font-size:1.2rem;color:var(--ink);padding-bottom:.55rem}
+.brand-copy{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.brand-sub{margin-top:.22rem;font-family:var(--font-body);font-size:.62rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.brand-logo{width:40px;height:40px;display:block;flex:0 0 auto;transform:rotate(-4deg)}
+.brand-logo .stamp-ring{fill:var(--surface-2);stroke:var(--acc);stroke-width:1.5;stroke-dasharray:2 2}
 .brand-logo .glass{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
 .brand-logo .beer{fill:var(--acc)}
 .tabs{display:flex;gap:.1rem;flex-wrap:wrap;flex:1;align-self:flex-end}
@@ -121,6 +131,8 @@ b.ok::before{content:"✓ "} b.warn::before{content:"⚠ "} b.bad::before{conten
   .tabs button{padding:.4rem .45rem;font-size:.84rem}
   /* Tabs in einer Zeile, seitlich wischbar; Logo und Farbschema darueber */
   .brand{order:1;flex:1 1 0;min-width:0;font-size:1.05rem}
+  .brand-logo{width:34px;height:34px}
+  .brand-sub{display:none}
   .brand-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .theme-seg{order:2;margin-left:auto}
   .tabs{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
@@ -141,6 +153,10 @@ b.ok::before{content:"✓ "} b.warn::before{content:"⚠ "} b.bad::before{conten
 /* ---------- Texte und Hinweise ---------- */
 .card-h{margin:0 0 .3rem;font-size:1.05rem}
 .intro{margin:.4rem 0 1.2rem;font-size:1.02rem;line-height:1.6;color:var(--muted);max-width:72ch}
+#tab-start>.intro{max-width:none;padding:1rem 1.1rem;color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--line);border-left:4px solid var(--acc);box-shadow:2px 2px 0 var(--card-shadow)}
+.note-kicker{display:block;margin-bottom:.35rem;font-family:var(--font-head);font-size:.78rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--acc-t)}
 .sect-desc{margin:.2rem 0 .7rem;font-size:.88rem;color:var(--muted);line-height:1.5;max-width:80ch}
 details>.sect-desc{margin-top:.3rem}
 .note-box{background:var(--surface-2);border-left:3px solid var(--acc);border-radius:0 3px 3px 0;padding:.6rem .85rem;font-size:.9rem}
@@ -148,10 +164,9 @@ details>.sect-desc{margin-top:.3rem}
 .help li{margin:.25rem 0}
 
 /* ---------- Tab Start ---------- */
-#startTemplates .recipe{margin:.3rem 0}
-.start-seg{max-width:480px;margin-bottom:.9rem}
 .start-saved{margin-top:1.4rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .start-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;margin-top:.8rem}
+#startStyleInfo{display:block;min-height:1.2rem;margin:.35rem 0 .7rem}
 .start-sub{margin:.4rem 0 .2rem;font-size:1.02rem}
 
 /* ---------- Braugeraet ---------- */
@@ -182,7 +197,7 @@ details>.sect-desc{margin-top:.3rem}
 @media (prefers-color-scheme:dark){ :root[data-theme="auto"] .rp svg{background:#f4f3f0;border-radius:3px} }
 
 /* ---------- Tabellen auf kleinen Bildschirmen seitlich scrollbar ---------- */
-.tbl,#wOut,#wExpertOut,#unitOut,#cbOut,.rp{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl,#wOut,#wExpertOut,#unitOut,.rp{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl>table{min-width:520px}
 
 /* ---------- Tastaturbedienung: sichtbarer Fokus ---------- */
@@ -196,6 +211,7 @@ details>.sect-desc{margin-top:.3rem}
 
 /* ---------- Fusszeile und Rechtstexte (impressum.html, datenschutz.html) ---------- */
 .site-footer{margin:2.5rem 0 1rem;padding-top:.9rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);text-align:center;line-height:1.6}
+.footer-signoff{display:inline-block;margin-bottom:.45rem;font-family:var(--font-head);font-size:.95rem;font-style:italic;color:var(--ink)}
 .site-footer a{color:var(--acc-t)}
 .legal{max-width:760px;margin:0 auto;line-height:1.6}
 .legal h1{margin-top:1.5rem}

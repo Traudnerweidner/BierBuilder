@@ -35,17 +35,34 @@ function readHtaccessHeaders(file = path.join(ROOT, '.htaccess')) {
   return headers;
 }
 
+/** true, wenn child ein echter Datei-Nachfahre von parent ist (nicht parent selbst). */
+function isWithin(parent, child) {
+  const rel = path.relative(parent, child);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
 /** Wandelt eine URL in einen Dateipfad um, wenn sie zu den ausgelieferten Dateien gehoert; sonst null. */
 function resolveFile(urlPath) {
   let p;
   try { p = decodeURIComponent(urlPath.split('?')[0]); } catch { return null; }
+  // Die App verwendet in URLs ausschliesslich '/'. Ein Backslash waere unter Windows ein Pfad-Trenner
+  // und darf deshalb weder direkt noch URL-kodiert als Dateiname interpretiert werden.
+  if (p.includes('\\') || p.includes('\0')) return null;
   if (p.endsWith('/')) p += 'index.html';
   const rel = path.posix.normalize(p).replace(/^\/+/, '');
-  if (rel.startsWith('..') || rel.includes('\0')) return null;
+  if (!rel || rel === '.' || rel === '..' || rel.startsWith('../') || rel.split('/').includes('..')) return null;
   const top = rel.split('/')[0];
   if (!DIST_FILES.includes(top) || top === '.htaccess') return null;
-  const file = path.join(ROOT, rel);
-  return fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
+  const file = path.resolve(ROOT, rel);
+  if (!isWithin(ROOT, file)) return null;
+  try {
+    // realpath verhindert zusätzlich, dass ein Symlink aus einem erlaubten Ordner herauszeigt.
+    const rootReal = fs.realpathSync(ROOT), fileReal = fs.realpathSync(file);
+    if (!isWithin(rootReal, fileReal)) return null;
+    const realTop = path.relative(rootReal, fileReal).split(path.sep)[0];
+    if (!DIST_FILES.includes(realTop) || realTop === '.htaccess') return null;
+    return fs.statSync(fileReal).isFile() ? fileReal : null;
+  } catch { return null; }
 }
 
 function createServer() {

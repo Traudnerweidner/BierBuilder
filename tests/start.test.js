@@ -11,24 +11,25 @@ const section = id => {
   return html.slice(a, html.indexOf('</section>', a));
 };
 
-test('Start: device, one window with two ways (template / own) and load+import at the end', () => {
+test('Start: device, two visible ways and load+import at the end', () => {
   const tabs = [...html.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]);
   assert.deepEqual(tabs, ['start', 'rezept', 'wasser', 'maischen', 'brautag', 'einkauf', 'braukasten', 'sudbuch']);
   const s = section('start');
-  assert.match(s, /Schritt 1 · Braugerät/);
+  assert.match(s, /<h2>Braugerät<\/h2>/);
   assert.match(s, /id="device"/);
-  assert.match(s, /Schritt 2 · Rezept beginnen/);
+  assert.match(s, /<h2>Rezept beginnen<\/h2>/);
   assert.equal((s.match(/class="card"/g) || []).length, 2, 'one card for the device, one window for starting');
-  assert.match(s, /data-start="tpl"[^>]*>Nach Vorlage</);
-  assert.match(s, /data-start="own">Selbst gestalten</);
-  assert.ok(!/[ABCD] · /.test(s), 'no A/B/C scheme any more');
+  assert.match(s, /id="startOwn"/);
+  assert.match(s, /id="startStylePane"/);
+  assert.match(s, /id="ownGo"/);
+  assert.match(s, /id="startStyleGo"/);
+  assert.match(s, /Selbst gestalten/);
+  assert.match(s, /Mit Stilwerten starten/);
+  assert.doesNotMatch(s, /id="startMode"|id="startTemplates"|id="cloneBox"|id="cbGo"|id="cbBeer"|data-start=/);
   assert.equal((s.match(/<select id="startStyle">/g) || []).length, 1);
-  assert.match(s, /1 · Fertige Vorlage übernehmen/);
-  assert.match(s, /2 · Oder: auf Zielwerte anpassen/);
   assert.match(s, /komplett leeren Rezept/);
-  assert.match(s, /kein Originalrezept/);
   const saved = s.indexOf('Oder: gespeichertes Rezept öffnen');
-  assert.ok(saved > s.indexOf('id="startOwn"') && saved > s.indexOf('id="startTpl"'), 'load/import is at the end');
+  assert.ok(saved > s.indexOf('id="startOwn"') && saved > s.indexOf('id="startStylePane"'), 'load/import is at the end');
   for (const id of ['startList', 'startLoad', 'startImport']) assert.match(s, new RegExp(`id="${id}"`));
   assert.doesNotMatch(section('rezept'), /id="cloneBox"|id="device"/);
   assert.match(section('rezept'), /<h2>Hefe<\/h2>[\s\S]*id="fYeast"/, 'yeast is chosen in the recipe');
@@ -47,18 +48,30 @@ test('every tab has an intro and every section heading a short description', () 
   assert.equal(descs, summaries, 'every calculator has a description');
 });
 
-test('A: template buttons load the style and the template grist, then switch to Rezept', () => {
+test('style start without a selected style leaves the current recipe untouched', () => {
   const app = loadApp({ full: true });
-  app.set('startStyle', 'helles'); app.ev('renderStartTemplates()');
+  const before = app.ev('JSON.stringify(snapshot())');
+  let asked = 0;
+  app.ctx.confirm = () => { asked++; return true; };
+  app.el('startStyle').value = '';
+  app.el('startStyleGo').onclick();
+  assert.equal(asked, 0, 'invalid start never asks to replace the recipe');
+  assert.equal(app.ev('JSON.stringify(snapshot())'), before);
+  assert.match(app.el('startStyleInfo').textContent, /Wähle einen Bierstil/);
+});
+
+test('style start loads only the standard grist, never a recipe variant', () => {
+  const app = loadApp({ full: true });
+  app.set('startStyle', 'helles'); app.ev('renderStartStyleInfo()');
   assert.match(app.el('startStyleInfo').textContent, /Helles Lager: Stammwürze 11–13 °P/);
-  app.ev(`startTemplate('pils',0)`);
-  const r = app.json('STYLES.pils.recipes[0]');
+  app.set('startStyle', 'pils'); app.el('startStyleGo').onclick();
   assert.equal(app.ev('state.style'), 'pils');
-  assert.deepEqual(app.json('state.grist.map(g=>g.id)'), r.grist.map(x => x[0]));
+  assert.deepEqual(app.json('state.grist.map(g=>[g.id,g.pct])'), app.json('STYLES.pils.grist.map(g=>[g[0],g[1]])'));
+  assert.ok(app.json('STYLES.pils.recipes.length') > 0, 'test style has variants that must not be loaded');
   assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'rezept');
-  assert.match(app.el('originInfo').textContent, new RegExp(`Vorlage „${r.n}“`));
-  app.ev(`startTemplate('stout',null)`);
-  assert.deepEqual(app.json('state.grist.map(g=>g.id)'), app.json('STYLES.stout.grist.map(g=>g[0])'));
+  assert.match(app.el('originInfo').textContent, /Stilstandard „Pils/);
+  app.ev(`startWithStyle('stout')`);
+  assert.deepEqual(app.json('state.grist.map(g=>[g.id,g.pct])'), app.json('STYLES.stout.grist.map(g=>[g[0],g[1]])'));
 });
 
 test('Selbst gestalten: completely empty recipe without style, everything still renders', () => {
@@ -111,7 +124,7 @@ test('empty recipe can be saved, loaded and imported', () => {
   const app = loadApp({ full: true });
   app.ev('startOwn(false)');
   const snap = app.ev('JSON.stringify(snapshot())');
-  app.ev(`startTemplate('pils',null)`);
+  app.ev(`startWithStyle('pils')`);
   app.ev(`applySnapshot(${snap})`);
   assert.equal(app.ev('state.style'), 'eigen');
   assert.equal(app.ev('state.grist.length'), 0);
@@ -120,9 +133,9 @@ test('empty recipe can be saved, loaded and imported', () => {
 
 test('load from the Start window and the saved-recipe list there', () => {
   const app = loadApp({ full: true });
-  app.ev(`startTemplate('pils',null)`);
+  app.ev(`startWithStyle('pils')`);
   app.store.set('brau-rezepte-g30', JSON.stringify({ 'Mein Pils': JSON.parse(app.ev('JSON.stringify(snapshot())')) }));
-  app.ev(`startTemplate('stout',null); refreshList();`);
+  app.ev(`startWithStyle('stout'); refreshList();`);
   assert.ok(app.el('startList').options.some(o => o.value === 'Mein Pils'));
   app.el('startList').value = 'Mein Pils';
   app.el('startLoad').onclick();
@@ -133,19 +146,18 @@ test('load from the Start window and the saved-recipe list there', () => {
   assert.match(app.el('startList').options.at(-1).text, /noch keine gespeicherten Rezepte/);
 });
 
-test('mode switch shows one way at a time', () => {
+test('both creation ways are visible without a preset mode', () => {
   const app = loadApp({ full: true });
-  assert.equal(app.el('startOwn').style.display, 'none');
-  app.ev(`setStartMode('own')`);
-  assert.equal(app.el('startTpl').style.display, 'none');
-  assert.equal(app.el('startOwn').style.display, '');
+  assert.equal(app.ev('typeof setStartMode'), 'undefined');
+  assert.notEqual(app.el('startOwn').style.display, 'none');
+  assert.notEqual(app.el('startStylePane').style.display, 'none');
 });
 
 test('starting asks only when the current recipe was changed', () => {
   const app = loadApp({ full: true });
   let asked = 0;
   app.ctx.confirm = () => { asked++; return false; };
-  app.ev(`startTemplate('pils',null)`);
+  app.ev(`startWithStyle('pils')`);
   assert.equal(asked, 0); assert.equal(app.ev('state.style'), 'pils');
   app.ev('state.hops[0].auto=false; state.hops[0].g+=5; render();');
   app.ev('startOwn(false)');

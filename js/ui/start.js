@@ -1,8 +1,8 @@
 // ============================================================
 // js/ui/start.js
-// Zweck:    Tab "Start", Schritt 2 "Rezept beginnen": ein Fenster mit zwei Wegen
-//             - Nach Vorlage: Bierstil oder Vorbild-Bier -> fertige Vorlage (hier) oder Zielwerte (ui/clone.js)
+// Zweck:    Tab "Start", Schritt 2 "Rezept beginnen": zwei sichtbare Wege
 //             - Selbst gestalten: komplett leeres Rezept ohne Stilvorgabe
+//             - Mit Stilwerten starten: nur die veraenderbaren Standardwerte des gewaehlten Stils
 //           und am Ende "gespeichertes Rezept laden / Datei importieren". Ausserdem: Rueckfrage bei geaendertem
 //           Rezept und Anzeige "Gestartet mit ..." im Tab Rezept.
 // Benoetigt: ui/style.js (setStyle, loadGrist, applyMode), calc/*, features/storage.js, ui/nav.js (showTab)
@@ -29,23 +29,15 @@ function setOrigin(txt){ state.origin=txt||''; const e=$('originInfo'); if(e) e.
 /** Gemeinsamer Abschluss aller Startwege: Herkunft anzeigen, Zustand merken, in den Tab Rezept wechseln. */
 function finishStart(origin){ setOrigin(origin); markBaseline(); showTab('rezept'); }
 
-/**
- * Nach Vorlage: Grundrezept (idx = null) oder Rezeptvorlage idx des Stils key laden.
- * Vorlagen ersetzen die Schuettung des Grundrezepts; Hopfen, Hefe und Rasten kommen aus dem Stil.
- */
-function startTemplate(key,idx){
-  if(!confirmReplace()) return;
+/** Laedt ausschliesslich die veraenderbaren Standardwerte eines Stils, keine Rezeptvariante. */
+function startWithStyle(key){
+  const s=STYLES[key];
+  if(!s||s.none) return false;
+  if(!confirmReplace()) return false;
   state.free=false; applyMode();
   setStyle(key);
-  const s=STYLES[key];
-  let name=`Grundrezept „${s.n}“`;
-  if(idx!=null&&s.recipes[idx]){
-    const r=s.recipes[idx];
-    loadGrist(r.grist.map(x=>{ const d=s.grist.find(g=>g[0]===x[0])||[]; return [x[0],x[1],d[2],d[3]]; }));
-    calc(); waterAuto(); render();
-    name=`Vorlage „${r.n}“ (${s.n})`;
-  }
-  finishStart(name);
+  finishStart(`Stilstandard „${s.n}“`);
+  return true;
 }
 /**
  * Selbst gestalten: komplett leeres Rezept ohne Stilvorgabe (NO_STYLE) - keine Malze, keine Hopfengaben.
@@ -60,32 +52,14 @@ function startOwn(free){
   calc(); waterAuto(); render();
   finishStart('leerem Rezept (selbst gestaltet)');
 }
-/** Zeigt Eckdaten des gewaehlten Stils und die Knoepfe fuer Grundrezept und Vorlagen. */
-function renderStartTemplates(){
-  const key=$('startStyle').value, s=STYLES[key], box=$('startTemplates');
-  box.innerHTML='';
-  if(!s){
-    $('startStyleInfo').textContent='';
-    const p=document.createElement('p'); p.className='sect-desc'; p.textContent='Wähle oben zuerst einen Bierstil oder ein Vorbild-Bier.';
-    box.appendChild(p);
+/** Zeigt nur die Bereiche des gewaehlten Stils; es werden keine Rezeptvarianten erzeugt. */
+function renderStartStyleInfo(){
+  const key=$('startStyle').value, s=STYLES[key], info=$('startStyleInfo');
+  if(!s||s.none){
+    info.textContent='Wähle einen Bierstil für die Standardwerte.';
     return;
   }
-  const t=typeof styleTargets==='function'?styleTargets(key):null;
-  $('startStyleInfo').textContent=`${s.n}: Stammwürze ${s.og[0]}–${s.og[1]} °P · Farbe ${s.ebc[0]}–${s.ebc[1]} EBC`+(t?` · ca. ${t.abv} % Alkohol · ca. ${t.ibu} IBU`:'');
-  const add=(label,sub,idx)=>{
-    const b=document.createElement('button'); b.type='button'; b.className='recipe';
-    b.textContent=label+(sub?` – ${sub}`:'');
-    b.onclick=()=>startTemplate(key,idx);
-    box.appendChild(b);
-  };
-  add(`Grundrezept ${s.n}`,'Standardschüttung des Stils',null);
-  s.recipes.forEach((r,i)=>add(r.n,r.grist.map(x=>`${MALTS[x[0]].n} ${x[1]} %`).join(', '),i));
-}
-/** Schaltet zwischen den Wegen "Nach Vorlage" ('tpl') und "Selbst gestalten" ('own') um. */
-function setStartMode(m){
-  $('startTpl').style.display=m==='own'?'none':'';
-  $('startOwn').style.display=m==='own'?'':'none';
-  document.querySelectorAll('#startMode button').forEach(b=>b.classList.toggle('active',b.dataset.start===m));
+  info.textContent=`${s.n}: Stammwürze ${s.og[0]}–${s.og[1]} °P · Farbe ${s.ebc[0]}–${s.ebc[1]} EBC`;
 }
 
 /** Laedt das gespeicherte Rezept name (Rueckfrage bei Aenderungen) und wechselt in den Tab Rezept. */
@@ -126,16 +100,14 @@ function importRecipeFile(input){
   input.value='';
 }
 
-/** Fuellt die Stil-Auswahl (ohne den Zustand "ohne Stilvorgabe"), verbindet Umschalter, Knoepfe und Laden/Import. */
+/** Fuellt die gruppierte Stil-Auswahl (ohne "ohne Stilvorgabe") und verbindet Start, Laden und Import. */
 function initStart(){
-  $('startStyle').add(new Option('– Bierstil wählen –',''));
-  Object.entries(STYLES).filter(([,s])=>!s.none).forEach(([k,s])=>$('startStyle').add(new Option(s.n,k)));
-  $('startStyle').onchange=()=>{ renderStartTemplates(); if(typeof cloneStyleChanged==='function') cloneStyleChanged(); };
-  document.querySelectorAll('#startMode button').forEach(b=>b.onclick=()=>setStartMode(b.dataset.start));
+  fillStyleSelect($('startStyle'),{empty:true,includeOwn:false});
+  $('startStyle').onchange=renderStartStyleInfo;
+  $('startStyleGo').onclick=()=>startWithStyle($('startStyle').value);
   $('ownGo').onclick=()=>startOwn($('ownFree').checked);
   $('startLoad').onclick=()=>loadSavedRecipe($('startList').value);
   $('startImport').onchange=e=>importRecipeFile(e.target);
   $('startStyle').value='';
-  setStartMode('tpl');
-  renderStartTemplates();
+  renderStartStyleInfo();
 }

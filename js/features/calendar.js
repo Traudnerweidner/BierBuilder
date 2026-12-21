@@ -28,7 +28,7 @@ function icsText(){
   const ev=[], add=(a,b,sum,desc)=>ev.push(['BEGIN:VEVENT',`UID:${uid(ev.length)}`,`DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${icsDate(dayDate(a))}`,`DTEND;VALUE=DATE:${icsDate(dayDate(b+1))}`,
     `SUMMARY:${icsEsc(sum)}`,`DESCRIPTION:${icsEsc(desc)}`,'TRANSP:TRANSPARENT','END:VEVENT']);
-  add(0,0,`🍺 Brautag: ${name}`,`${STYLES[state.style].n}, ${(+$('og').value).toFixed(1)} °P, Hefe ${f.y.n} (${yeastShort(f)}).`);
+  add(0,0,`🍺 Brautag: ${name}`,`${STYLES[state.style].n}, ${f.og.toFixed(1)} °P, Hefe ${f.y.n} (${yeastShort(f)}).`);
   plan.forEach(r=>{ const [a,b]=dayNums(r[0]); if(a===0&&b===0) return; add(a,b,`${name}: ${r[2].split(/[.:]/)[0].slice(0,60)}`,`Tag ${r[0]}, ${r[1]} °C: ${r[2]}`); });
   state.adds.filter(a=>ADJUNCTS[a.id]&&a.when==='ferm').forEach(a=>add(+a.t||0,+a.t||0,`${name}: ${ADJUNCTS[a.id].n} zugeben`,`${a.g} g ${ADJUNCTS[a.id].n}. ${ADJUNCTS[a.id].hint||''}`));
   const rd=readyInfo(); if(rd) add(rd.min,rd.min,`${name}: trinkfertig (ca.)`,`Frühestens trinkfertig, spätestens nach ca. ${rd.max} Tagen ab Brautag.`);

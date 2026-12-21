@@ -16,7 +16,7 @@ function wpFactor(T){
   return .05;
 }
 /** Kochvolumen (Ausschlag + Trubverlust, mindestens 0,1 L) und SG der Stammwuerze aus den Eingabefeldern. */
-function hopVols(){ return {v:Math.max(0.1,kettleVol()||0), sg:plato2sg(+$('og').value)}; }
+function hopVols(){ return {v:Math.max(0.1,kettleVol()), sg:plato2sg(calc().og)}; }
 /** BU:GU-Verhaeltnis: IBU / Gravity Points (0, wenn SG <= 1). */
 const buGu=(ibu,sg)=>sg>1?ibu/gravityPts(sg):0;
 /** Hopfenmenge fuer gleiche Alphasaeure-Menge bei anderem Alphawert: g * Alpha_alt / Alpha_neu. */
@@ -47,7 +47,7 @@ const hopForm=h=>HOP_FORMS[h.form]?h.form:($('pellet').checked?'pellet':'leaf');
  */
 function hopMinutes(h){
   const nc=state.noChill?NOCHILL_MIN:0;
-  if(h.type==='wp') return (h.t+nc)*wpFactor(+$('wpTemp').value);
+  if(h.type==='wp') return (h.t+nc)*wpFactor(safeWpTemp());
   if(h.type==='fwh') return boilMinutes()+nc;
   return Math.min(h.t,boilMinutes())+nc;
 }
@@ -63,7 +63,7 @@ function ibuOne(h,sg,v){
 }
 /** Summe der IBU aller Hopfengaben. */
 function totalIbu(){ const {v,sg}=hopVols(); return state.hops.reduce((a,h)=>a+ibuOne(h,sg,v),0); }
-/** Ziel-Bittere in IBU: eigene Vorgabe (state.ibuTarget, z. B. aus 'Bier nachbrauen') oder Mitte des Stilbereichs. */
+/** Ziel-Bittere in IBU: eigene Vorgabe (state.ibuTarget) oder Mitte des Stilbereichs. */
 function targetIbu(){
   const hs=HOPSTYLE[state.style];
   return state.ibuTarget>0?state.ibuTarget:(hs.ibu[0]+hs.ibu[1])/2;
@@ -94,7 +94,7 @@ function bitterSuggestion(){
   return {i,g:bitterGrams(i,target),now:state.hops[i].g,target};
 }
 /**
- * Setzt die Bittergabe EINMALIG auf die Ziel-IBU (Knopf 'Bittergabe auf Ziel-IBU setzen', Vorlagen, Nachbrauen).
+ * Setzt die Bittergabe EINMALIG auf die Ziel-IBU (Knopf 'Bittergabe auf Ziel-IBU setzen' oder Stil-Standardwerte).
  * Spaetere Aenderungen an anderen Gaben, Stammwuerze oder Menge passen sie nicht mehr an. Rueckgabe true bei Erfolg.
  */
 function autoBitter(){
@@ -106,7 +106,7 @@ function autoBitter(){
  * wird einmalig so bemessen, dass die Bittere in der Mitte des Stilbereichs liegt.
  */
 function loadHops(key){
-  const L=+$('vol').value, hs=HOPSTYLE[key], sched=hs.sched;
+  const L=batchVol(), hs=HOPSTYLE[key], sched=hs.sched;
   state.hops=sched.map(x=>({id:x[0],a:HOPS[x[0]].a,type:x[1],t:x[2],g:x[3]?Math.round(x[3]*L):0}));
   const bi=sched.findIndex(x=>x[3]==null);
   if(bi>=0) state.hops[bi].g=bitterGrams(bi,(hs.ibu[0]+hs.ibu[1])/2)||0;
@@ -141,7 +141,7 @@ const hopOilUl=(id,g,type,t,form,wpT,noChill)=>{ const o=HOP_OIL[id]; return o?g
  * Aromaprofil: Oel jeder Gabe wird auf die Kategorien ihrer Sorte verteilt (Gewichte 1, 0,6, 0,4).
  */
 function hopAroma(){
-  const L=Math.max(0.1,+$('vol').value||0), wpT=+$('wpTemp').value;
+  const L=Math.max(0.1,batchVol()), wpT=safeWpTemp();
   const parts=state.hops.map(h=>({h,ul:hopOilUl(h.id,h.g,h.type,h.t,hopForm(h),wpT,state.noChill)}));
   const tot=parts.reduce((a,p)=>a+p.ul,0), cat={};
   parts.forEach(p=>{ const o=HOP_OIL[p.h.id]; if(!o||!(p.ul>0)) return; const tags=o.slice(1), w=[1,0.6,0.4], ws=tags.reduce((a,_,i)=>a+(w[i]||0.3),0);

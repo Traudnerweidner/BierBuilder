@@ -13,7 +13,7 @@ const WATER = { wadels: { n: 'Adelsdorf', ca: 43.4, mg: 19.9, na: 77.4, cl: 31.5
 /** App mit Daten in allen Bereichen: zwei gespeicherte Rezepte, eigenes Geraet, Wasserprofil, Lager, Farbschema. */
 function appWithData() {
   const app = full();
-  app.ev(`writeStore({'Mein Helles':snapshot()}); startTemplate('pils',null); const st=readStore(); st['Pils 2026']=snapshot(); writeStore(st);`);
+  app.ev(`writeStore({'Mein Helles':snapshot()}); startWithStyle('pils'); const st=readStore(); st['Pils 2026']=snapshot(); writeStore(st);`);
   app.store.set('bierapp-devices', JSON.stringify([DEVICE]));
   app.store.set('bierapp-device', JSON.stringify({ id: 'g40' }));
   app.store.set('bierapp-wasser', JSON.stringify(WATER));
@@ -102,6 +102,63 @@ test('files that are not a backup are rejected with a clear message', () => {
   assert.match(err(JSON.stringify({ format: 'bierapp-backup', version: 99, data: {} })), /neueren Version/);
   assert.match(err(JSON.stringify({ format: 'bierapp-backup', version: 1 })), /keine Daten/);
   assert.match(err(JSON.stringify({ format: 'bierapp-backup', version: 'x', data: {} })), /Unbekannte Version/);
+});
+
+test('backup preserves long recipe names without collisions', () => {
+  const app = full();
+  app.ev(`setStyle('helles')`);
+  const helles = app.json('snapshot()');
+  app.ev(`setStyle('pils')`);
+  const pils = app.json('snapshot()');
+  const prefix = 'x'.repeat(100), first = prefix + 'A', second = prefix + 'B';
+  app.ctx.__t = JSON.stringify({ format: 'bierapp-backup', version: 1, data: { rezepte: { [first]: helles, [second]: pils } } });
+  const result = app.ev('parseBackup(__t)');
+  assert.equal(result.counts.rezepte, 2);
+  assert.equal(result.skipped.length, 0);
+  assert.equal(result.data.rezepte[first].style, 'helles');
+  assert.equal(result.data.rezepte[second].style, 'pils');
+  assert.equal(app.ev(`sanitizeSnapshot(${JSON.stringify({ ...helles, name: first })}).name`), first);
+});
+
+test('backup does not silently drop recipes after 1000', () => {
+  const app = full(), good = app.json('snapshot()'), recipes = {};
+  for (let i = 0; i < 1001; i++) recipes[`Rezept ${i}`] = good;
+  app.ctx.__t = JSON.stringify({ format: 'bierapp-backup', version: 1, data: { rezepte: recipes } });
+  const result = app.ev('parseBackup(__t)');
+  assert.equal(result.counts.rezepte, 1001);
+  assert.equal(result.skipped.length, 0);
+  assert.ok(result.data.rezepte['Rezept 1000']);
+});
+
+test('rollback errors are returned instead of being hidden', () => {
+  const app = appWithData(), key = 'brau-rezepte-g30', old = app.store.get(key);
+  const original = app.ctx.localStorage.setItem;
+  let phase = 'write';
+  app.ctx.localStorage.setItem = (k, v) => {
+    if (phase === 'write' && k === 'bierapp-device') { phase = 'rollback'; throw new Error('voll'); }
+    if (phase === 'rollback' && k === key && v === old) throw new Error('rollback voll');
+    return original(k, v);
+  };
+  const result = app.ev(`writeBackupDataDetailed({rezepte:{Neu:snapshot()},entwurf:null,geraet:{id:'g30'}})`);
+  assert.equal(result.ok, false);
+  assert.ok(result.rollbackErrors.length > 0);
+  assert.ok(result.rollbackErrors.some(e => e.includes(key)));
+  assert.notEqual(app.store.get(key), old, 'the test must exercise a real partial restore');
+  app.ctx.localStorage.setItem = original;
+});
+
+test('restore alert warns when rollback fails', async () => {
+  const app = full();
+  const text = JSON.stringify({ format: 'bierapp-backup', version: 1, data: { rezepte: {} } });
+  app.ctx.writeBackupDataDetailed = () => ({ ok: false, error: new Error('voll'), rollbackErrors: ['brau-rezepte-g30: voll'] });
+  app.ctx.confirm = () => true;
+  app.ctx.location.reload = () => { throw new Error('must not reload'); };
+  app.ctx.__input = { files: [{ name: 'b.json', text: () => Promise.resolve(text) }], value: 'x' };
+  app.ev('importBackupFile(__input)');
+  await tick();
+  assert.equal(app.alerts.length, 1);
+  assert.match(app.alerts[0], /Rückrollen/);
+  assert.doesNotMatch(app.alerts[0], /Es wurde nichts verändert/);
 });
 
 test('failed write (storage full) restores the previous state', () => {

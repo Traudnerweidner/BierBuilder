@@ -40,7 +40,7 @@ function onPress(btn,fn){
  *   fStyle     Stil, fuer den fTemp/fCo2 zuletzt gesetzt wurden (erkennt Stilwechsel)
  *   lagerDays  eigene Lagerzeit in Tagen (null = Vorschlag des Stils)
  *   mash       eigene Maischerasten [[Grad C, Minuten, Name]] (null = Vorschlag des Stils)
- *   ibuTarget  eigene Ziel-Bittere in IBU (null = Mitte des Stilbereichs), gesetzt von 'Bier nachbrauen'
+ *   ibuTarget  eigene Ziel-Bittere in IBU (null = Mitte des Stilbereichs), bei Bedarf manuell gesetzt
  *   boil       eigene Kochzeit in Minuten (null = Vorschlag: 90 bei viel Pilsner Malz, sonst 60)
  *   free       true = freie Malzmenge, false = Stil-Modus (Stammwuerze bestimmt die Malzmenge)
  *   adds       Zusaetze (Zucker, Frucht, Gewuerze ...): [{id: Schluessel in ADJUNCTS, g: Gramm, when: 'boil'|'ferm'|'bottle', t: Minuten bzw. Tag}]

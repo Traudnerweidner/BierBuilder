@@ -1,7 +1,7 @@
 {
   "name": "Brau-Tool",
   "short_name": "Brau-Tool",
-  "description": "Braurechner für Hausbrauer: Rezept, Wasser, Maischen, Gärung und Brautag – läuft komplett im Browser, auch offline.",
+  "description": "Dein Braukeller für Rezept, Wasser, Maischen, Gärung und Brautag – läuft komplett im Browser, auch offline.",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",

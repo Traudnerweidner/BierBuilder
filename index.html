@@ -11,16 +11,22 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><path class="beer" d="M9.6 11h12.8l-1.4 16.2H11z"/><path class="glass" d="M7.5 5h17l-2.2 24h-12.6z"/></svg> <span class="brand-t">Brau-Tool</span></div>
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="stamp-ring" cx="24" cy="24" r="22"/>
+      <g transform="translate(8 7)"><path class="beer" d="M9.6 11h12.8l-1.4 16.2H11z"/><path class="glass" d="M7.5 5h17l-2.2 24h-12.6z"/></g>
+    </svg>
+    <span class="brand-copy"><span class="brand-t">Brau-Tool</span><span class="brand-sub">Hausbrauerei &amp; Sudbuch</span></span>
+  </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche">
-    <button type="button" role="tab" aria-controls="tab-start" data-tab="start">1 Start</button>
-    <button type="button" role="tab" aria-controls="tab-rezept" data-tab="rezept">2 Rezept</button>
-    <button type="button" role="tab" aria-controls="tab-wasser" data-tab="wasser">3 Wasser</button>
-    <button type="button" role="tab" aria-controls="tab-maischen" data-tab="maischen">4 Maischen &amp; G&auml;rung</button>
-    <button type="button" role="tab" aria-controls="tab-brautag" data-tab="brautag">5 Brautag</button>
-    <button type="button" role="tab" aria-controls="tab-einkauf" data-tab="einkauf">6 Einkauf &amp; Rezepte</button>
-    <button type="button" role="tab" aria-controls="tab-braukasten" data-tab="braukasten">7 Braukasten</button>
-    <button type="button" role="tab" aria-controls="tab-sudbuch" data-tab="sudbuch">8 Sudbuch</button>
+    <button type="button" role="tab" aria-controls="tab-start" data-tab="start">Start</button>
+    <button type="button" role="tab" aria-controls="tab-rezept" data-tab="rezept">Rezept</button>
+    <button type="button" role="tab" aria-controls="tab-wasser" data-tab="wasser">Wasser</button>
+    <button type="button" role="tab" aria-controls="tab-maischen" data-tab="maischen">Maischen &amp; G&auml;rung</button>
+    <button type="button" role="tab" aria-controls="tab-brautag" data-tab="brautag">Brautag</button>
+    <button type="button" role="tab" aria-controls="tab-einkauf" data-tab="einkauf">Einkauf &amp; Rezepte</button>
+    <button type="button" role="tab" aria-controls="tab-braukasten" data-tab="braukasten">Braukasten</button>
+    <button type="button" role="tab" aria-controls="tab-sudbuch" data-tab="sudbuch">Sudbuch</button>
   </nav>
   <div class="mini" id="navMini"></div>
   <div id="themeSeg" class="theme-seg" role="radiogroup" aria-label="Farbschema">
@@ -32,13 +38,13 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <section class="panel" id="tab-start">
-<p class="intro">In zwei Schritten zu deinem Rezept: erst das Braugerät wählen, dann festlegen, wie du startest.
-  Danach führen dich die Tabs oben der Reihe nach durch Rezept, Wasser, Maischen &amp; Gärung bis zum Brautag.
-  Alles lässt sich jederzeit nachträglich ändern.</p>
+<p class="intro"><span class="note-kicker">Dein Braukeller</span>
+  Schön, dass du da bist. Such dir dein Braugerät aus und leg los – mit Stilwerten als Ausgangspunkt oder deiner eigenen Idee.
+  Die Tabs oben begleiten dich bis ins Sudbuch.</p>
 
-<h2>Schritt 1 · Braugerät</h2>
-<p class="sect-desc">Das Gerät bestimmt Wassermengen, Verdampfung, maximale Malzmenge und die Zeiten am Brautag.
-  Einmal einstellen – die Wahl wird gemerkt. Für deine eigene Anlage ein ähnliches Profil wählen und unter „Geräteparameter“ anpassen.</p>
+<h2>Braugerät</h2>
+<p class="sect-desc">Dein Gerät liefert die Ausgangswerte für Wassermengen, Verdampfung, Malzmenge und Brautag.
+  Die Auswahl wird gemerkt. Für eigene Anlagen wählst du ein ähnliches Profil und passt es unter „Geräteparameter“ an.</p>
 <div class="card">
   <label>Braugerät</label><select id="device"></select>
   <small id="deviceInfo"></small>
@@ -59,84 +65,34 @@
   </details>
 </div>
 
-<h2>Schritt 2 · Rezept beginnen</h2>
-<p class="sect-desc">Zwei Wege: nach einer Vorlage (Bierstil oder Vorbild-Bier) oder komplett selbst gestalten.
-  Beide legen ein neues Rezept an und führen dich in den Tab „Rezept“. Hast du am aktuellen Rezept etwas geändert, fragt das Tool vorher nach.
-  Ganz unten kannst du stattdessen ein gespeichertes Rezept öffnen.</p>
+<h2>Rezept beginnen</h2>
+<p class="sect-desc">Entscheide selbst, wie viel Vorgabe du möchtest: ein leeres Rezept oder die veränderbaren Standardwerte eines Stils.
+  Hast du am aktuellen Rezept etwas geändert, fragt die App vor dem Ersetzen nach. Gespeicherte Rezepte öffnest du ganz unten.</p>
 <div class="card" id="startBox">
-  <div id="startMode" class="seg start-seg">
-    <button type="button" data-start="tpl" class="active">Nach Vorlage</button>
-    <button type="button" data-start="own">Selbst gestalten</button>
-  </div>
-
-  <div id="startTpl" class="start-pane">
-  <div id="cloneBox">
-    <p class="sect-desc">Wähle einen Bierstil – oder ein Bier, das dir schmeckt, dann werden Stil und Zielwerte automatisch gesetzt.
-      Danach übernimmst du entweder eine fertige Vorlage oder lässt das Rezept auf Alkohol, Farbe und Bittere anpassen.</p>
-    <div class="row" style="align-items:end">
-      <div style="flex:2"><label>Bier als Vorbild</label>
-        <select id="cbBeer"></select>
-        <input id="cbName" aria-label="Name des Biers" placeholder="Name des Biers, z. B. Mein Hausbier" autocomplete="off" style="display:none;margin-top:.3rem"></div>
-      <div style="flex:1"><label>Bierstil</label><select id="startStyle"></select></div>
+  <div class="start-split">
+    <div id="startOwn" class="start-pane">
+      <h4 class="start-sub">Selbst gestalten</h4>
+      <p class="sect-desc">Du startest mit einem <b>komplett leeren Rezept</b> – ohne Stil, Malz und Hopfen.
+        Das erste Malz wird zum Basismalz; Hefe, Rasten und Wasser haben neutrale Startwerte. Ohne Stil entfällt der Stil-Check,
+        Stammwürze, Farbe, Alkohol und Bittere werden trotzdem berechnet.</p>
+      <label class="dev-flag"><input id="ownFree" type="checkbox"> Malzmengen direkt in kg eingeben (sonst Anteile in %, die Stammwürze bestimmt die Menge)</label>
+      <p><button id="ownGo" type="button" class="primary">Leeres Rezept beginnen</button></p>
     </div>
-    <small id="cbStyleHint">Bier aus der Liste wählen – Stil und Zielwerte werden dann automatisch gesetzt – oder direkt einen Bierstil.</small><br>
-    <small id="startStyleInfo"></small>
 
-    <div class="start-split">
-      <div>
-        <h4 class="start-sub">1 · Fertige Vorlage übernehmen</h4>
-        <p class="sect-desc">Bewährtes Grundrezept des Stils oder eine Variante davon – mit passender Schüttung, Hopfen, Hefe, Rasten und Wasser.
-          Am schnellsten, wenn du einfach einen Stil brauen willst.</p>
-        <div id="startTemplates"></div>
-      </div>
-      <div>
-        <h4 class="start-sub">2 · Oder: auf Zielwerte anpassen</h4>
-        <p class="sect-desc">Für ein Vorbild-Bier oder eigene Vorstellungen: Das Tool stellt Stammwürze, Farbmalze und Bittergabe so ein,
-          dass Alkohol, Farbe und Bittere möglichst getroffen werden.</p>
-        <div class="row" style="align-items:end">
-          <div><label>Alkohol (% vol.)</label><input id="cbAbv" type="number" step="0.1" min="0"></div>
-          <div><label>Farbe (EBC)</label><input id="cbEbc" type="number" step="1" min="0"></div>
-          <div><label>Bittere (IBU)</label><input id="cbIbu" type="number" step="1" min="0"></div>
-        </div>
-        <details>
-          <summary><small>So funktioniert's / Woher bekomme ich die Werte?</small></summary>
-          <ol class="help">
-            <li><b>Stil laden:</b> Standardschüttung, Hopfenplan, Hefe, Rasten und Wasser des Stils werden geladen.</li>
-            <li><b>Stammwürze aus dem Alkohol:</b> Aus dem Ziel-Alkohol und dem Vergärungsgrad der Hefe wird die nötige Stammwürze berechnet.</li>
-            <li><b>Farbe:</b> Ausgangspunkt ist das Grundrezept oder die Vorlage des Stils, die zur Zielfarbe passt. Dann werden die Farbmalze des Stils innerhalb ihrer typischen Anteile verstellt;
-              reicht das nicht, wird ein passendes Farbmalz ergänzt. Stilprägende Malze (z. B. Weizen-, Rauch- oder Münchner Malz) bleiben immer erhalten – ist die Zielfarbe damit nicht erreichbar, steht ein Hinweis dabei.</li>
-            <li><b>Bittere:</b> Die Bittergabe wird auf die Ziel-IBU berechnet. Aroma- und Dry-Hop-Gaben des Stils bleiben.</li>
-            <li><b>Ergebnis prüfen:</b> Es erscheint ein Vergleich Ziel ↔ Vorschlag mit Hinweisen. Danach im Tab „Rezept“ weiter anpassen.</li>
-          </ol>
-          <p><small><b>Woher die Werte?</b> Alkohol steht auf dem Etikett. Farbe und Bittere geben manche Brauereien auf ihrer
-            Website an; sonst schätzen: Farbe hell 5–10 EBC, Märzen/Bernstein 20–30, dunkel 40–60, Stout 80+.
-            Bittere: Helles/Weizen 10–20 IBU, Pils 30–40, Pale Ale 30–45, IPA 50+.</small></p>
-          <p><small><b>Grenzen:</b> Ein Vorbild-Bier ergibt <b>kein Originalrezept</b>. Hefestamm, Hopfensorten, Wasser und Verfahren der Brauerei sind
-            unbekannt – Geschmack und Aroma werden daher abweichen. Die hinterlegten Werte der Biere sind Näherungen,
-            es besteht keine Verbindung zu den Brauereien.</small></p>
-        </details>
-        <p><button id="cbGo" type="button" class="primary">Rezept auf Zielwerte erzeugen</button></p>
-      </div>
+    <div id="startStylePane" class="start-pane">
+      <h4 class="start-sub">Mit Stilwerten starten</h4>
+      <p class="sect-desc">Lädt Schüttung, Hopfen, Hefe, Rasten und Wasser des Stils als veränderbaren Ausgangspunkt – keine feste Rezeptvorlage.</p>
+      <label>Bierstil</label><select id="startStyle"></select>
+      <small id="startStyleInfo"></small>
+      <p><button id="startStyleGo" type="button">Stilwerte laden</button></p>
     </div>
-    <div id="cbOut"></div>
-    <p class="next" id="cbNext" style="display:none"><button type="button" data-go="rezept">Weiter zum Rezept &rarr;</button></p>
-  </div>
-  </div>
-
-  <div id="startOwn" class="start-pane" style="display:none">
-    <p class="sect-desc">Du beginnst mit einem <b>komplett leeren Rezept</b>: kein Bierstil, keine Malze, kein Hopfen.
-      Im Tab „Rezept“ fügst du Malze und Hopfen selbst hinzu – das erste Malz wird zum Basismalz. Hefe, Rasten und Wasser
-      stellst du in den folgenden Tabs ein (sinnvolle Startwerte sind vorbelegt). Ohne Stil gibt es keinen Stil-Check;
-      Stammwürze, Farbe, Alkohol und Bittere werden trotzdem laufend berechnet.</p>
-    <label class="dev-flag"><input id="ownFree" type="checkbox"> Malzmengen direkt in kg eingeben (sonst Anteile in %, die Stammwürze bestimmt die Menge)</label>
-    <p><button id="ownGo" type="button" class="primary">Leeres Rezept beginnen</button></p>
   </div>
 
   <div class="start-saved">
     <h4 class="start-sub">Oder: gespeichertes Rezept öffnen</h4>
-    <p class="sect-desc">Ein Rezept aus diesem Browser laden oder eine Rezeptdatei importieren: JSON (Export dieser App)
-      oder BeerXML aus anderen Brauprogrammen (BeerSmith, Brewfather, Little Bock, Kleiner Brauhelfer …).
-      Speichern, Exportieren und Löschen findest du im Tab „Einkauf &amp; Rezepte“.</p>
+    <p class="sect-desc">Lade ein Rezept aus diesem Browser oder importiere JSON aus dieser App beziehungsweise BeerXML
+      aus anderen Brauprogrammen (BeerSmith, Brewfather, Little Bock, Kleiner Brauhelfer …).
+      Speichern, Exportieren und Löschen findest du unter „Einkauf &amp; Rezepte“.</p>
     <div class="row" style="align-items:end">
       <div style="flex:2"><label>Gespeicherte Rezepte</label><select id="startList"></select></div>
       <div><button id="startLoad" type="button">Laden</button></div>
@@ -147,18 +103,18 @@
 </section>
 
 <section class="panel" id="tab-rezept">
-<p class="intro">Hier entsteht das Rezept: Grundwerte, Schüttung, Hopfen und Hefe. Alles wird sofort neu berechnet –
-  die Kacheln rechts zeigen, ob Stammwürze, Alkohol und Farbe zum Stil passen.
+<p class="intro">Hier stellst du dein Bier zusammen: Grundwerte, Malz, Hopfen und Hefe. Änderungen werden sofort neu berechnet;
+  die Übersicht zeigt, wie nah das Rezept am Stil ist.
   <span id="originInfo"></span> <button type="button" data-go="start" class="link-btn">Anders starten</button></p>
 <div id="importNotes" class="note-box" role="status" style="display:none"></div>
 
 <h2>Grundwerte</h2>
-<p class="sect-desc">Bierstil, Menge und Stammwürze. Im Modus „Im Stil bleiben“ bestimmt die Stammwürze die Malzmenge;
-  bei „Freie Malzmenge“ gibst du die kg vor und die Stammwürze wird berechnet.</p>
+<p class="sect-desc">Stil, Menge und Stammwürze festlegen. „Im Stil bleiben“ berechnet die Malzmenge aus der Stammwürze;
+  bei „Freie Malzmenge“ gibst du die Kilo vor.</p>
 <div class="row">
   <div class="card">
     <label>Bierstil</label><select id="style"></select>
-    <small>Ein Stilwechsel lädt das Grundrezept des neuen Stils.</small>
+    <small>Ein Stilwechsel lädt die Standardwerte des neuen Stils.</small>
     <p id="styleNote" class="note-box" style="display:none"></p>
     <label>Malzmenge</label>
     <div id="mode" class="seg"><button type="button" data-mode="style">Im Stil bleiben</button><button type="button" data-mode="free">Freie Malzmenge</button></div>
@@ -178,8 +134,8 @@
 </div>
 
 <h2>Schüttung</h2>
-<p class="sect-desc">Die Malze und ihre Anteile. Das erste Malz ist das Basismalz und füllt im Stil-Modus auf 100 % auf.
-  „Empfohlen“ und der Stil-Check zeigen, was für den Stil typisch ist; die Farbe ändert sich sofort mit.</p>
+<p class="sect-desc">Das erste Malz ist das Basismalz und füllt im Stil-Modus auf 100 % auf.
+  „Empfohlen“ und der Stil-Check orientieren sich am gewählten Bierstil; die Farbe wird sofort mitberechnet.</p>
 <div class="card">
   <div class="tbl"><table>
     <thead><tr><th>Malz</th><th>EBC</th><th>Anteil %</th><th>kg</th><th>Empfohlen</th><th>Farbanteil</th><th>Stil-Check</th><th></th></tr></thead>
@@ -191,8 +147,8 @@
 </div>
 
 <h2>Hopfen</h2>
-<p class="sect-desc">Vorderwürze-, Koch-, Whirlpool- und Dry-Hop-Gaben, jeweils als Pellets, Dolden oder Cryo. Alle Mengen bleiben so, wie du sie einträgst.
-  Weicht die Bittere (IBU) vom Ziel ab, zeigt die Zusammenfassung, wie viel Gramm die Bittergabe dafür bräuchte – übernommen wird das nur auf Klick.</p>
+<p class="sect-desc">Vorderwürze, Kochen, Whirlpool und Dry Hop – als Pellets, Dolden oder Cryo. Deine Grammangaben bleiben unverändert;
+  eine Empfehlung für die Bittergabe wird erst auf Klick übernommen.</p>
 <div class="card">
   <div class="row" style="align-items:end">
     <div><label>Kochzeit gesamt (min)</label><input id="boilMin" type="number" min="15" max="240" step="5"></div>
@@ -209,18 +165,21 @@
   </table></div>
   <label>Hopfen hinzufügen</label>
   <select id="addHop"></select>
-  <small>Zeit bei Kochgaben = Minuten vor Kochende: Bei 90 min Kochzeit kommt eine 60-min-Gabe nach 30 min Kochen dazu. Vorderwürze: Hopfen schon beim Läutern in die Würze, ca. 10 % mehr Bittere als eine 60-Minuten-Gabe. No-Chill: späte Gaben bringen deutlich mehr Bittere (Faustwert +20 min).</small>
+  <small>Kochgaben werden in Minuten vor Kochende eingetragen: Bei 90 min Kochzeit kommt eine 60-min-Gabe nach 30 min dazu.
+    Vorderwürze bedeutet Hopfen schon beim Läutern und grob 10 % mehr Bittere als eine 60-Minuten-Gabe.
+    Bei No-Chill rechne späte Gaben überschlägig mit 20 Minuten zusätzlicher Kochzeit.</small>
 </div>
 
 <h2>Hopfenaroma (Schätzung)</h2>
-<p class="sect-desc">Wie viel Hopfenöl kommt ungefähr im Bier an – und wonach riecht es? Ein grobes Modell aus Ölgehalt der Sorte, Menge und Zeitpunkt der Gabe, mit Vergleich zu typischen Bierstilen.</p>
+<p class="sect-desc">Schätzt anhand von Hopfensorte, Menge und Zeitpunkt, wie viel Hopfenöl ins Bier kommt und welches Aroma zu erwarten ist.
+  Zum Vergleich dienen typische Bierstile.</p>
 <div class="card">
   <div id="aromaOut"></div>
 </div>
 
 <h2>Hefe</h2>
-<p class="sect-desc">Die Hefe bestimmt, wie weit das Bier vergärt (Restsüße, Alkohol) und prägt den Geschmack: untergärige Hefe kalt und sauber,
-  obergärige wärmer und fruchtiger. Gärtemperatur, Gärplan und Karbonisierung stellst du unter „Maischen &amp; Gärung“ ein.</p>
+<p class="sect-desc">Die Hefe beeinflusst Alkohol, Restsüße und Aroma: untergärig eher kalt und sauber, obergärig wärmer und oft fruchtiger.
+  Gärtemperatur, Gärplan und Karbonisierung stellst du unter „Maischen &amp; Gärung“ ein.</p>
 <div class="card">
   <div class="row">
     <div style="flex:1;min-width:260px"><label>Hefe</label><select id="fYeast"></select></div>
@@ -229,8 +188,8 @@
 </div>
 
 <h2>Zucker, Frucht &amp; Gewürze</h2>
-<p class="sect-desc">Zusätze außer Malz und Hopfen: Zucker und Malzextrakt erhöhen Stammwürze und Alkohol (ohne Sudhausausbeute), Laktose und Maltodextrin bleiben unvergoren,
-  Frucht bringt etwas Zucker, Gewürze nur Aroma. Im Stil-Modus wird die Malzmenge um den Extrakt der Zusätze verringert.</p>
+<p class="sect-desc">Zucker und Malzextrakt erhöhen Stammwürze und Alkohol; Laktose und Maltodextrin bleiben unvergoren,
+  Frucht liefert etwas Zucker, Gewürze vor allem Aroma. Im Stil-Modus reduziert der Zusatzextrakt die Malzmenge.</p>
 <div class="card">
   <div class="tbl"><table>
     <thead><tr><th>Zusatz</th><th>Zeitpunkt</th><th>Zeit</th><th>g</th><th>Wirkung</th><th></th></tr></thead>
@@ -244,17 +203,17 @@
 </section>
 
 <section class="panel" id="tab-wasser">
-<p class="intro">Das Brauwasser passend zum Stil einstellen: Werte deines Leitungswassers eintragen, Empfehlung übernehmen
-  und den berechneten Maische-pH prüfen. Wer nicht ins Detail gehen will, klickt einfach auf „Empfehlung übernehmen“.</p>
+<p class="intro">Trage dein Leitungswasser ein und passe es mit Osmosewasser und Salzen an den Stil an.
+  Zum Schnellstart reicht „Empfehlung übernehmen“; danach prüfst du Maische-pH und Säurebedarf.</p>
 <h2>Wasser</h2>
-<p class="sect-desc">Links dein Leitungswasser und der Verschnitt mit Osmosewasser, rechts die Brausalze.
-  Darunter siehst du das fertige Brauwasser im Vergleich zum Stilziel und den Säurebedarf für den richtigen pH-Wert.</p>
+<p class="sect-desc">Links stehen Ausgangswasser und Verschnitt, rechts die Salze.
+  Die Ausgabe vergleicht dein Brauwasser mit dem Stilziel und berechnet den Säurebedarf.</p>
 <div class="card">
   <div class="row">
     <div style="flex:1;min-width:260px">
       <b>Ausgangswasser (mg/l)</b><br>
-      <small>Startwerte: Nürnberg Zentral laut N-ERGIE-Analyse 2026 (weitere Gebiete Nord, Süd, Ost in der Profilliste).
-        Woanders: Werte deines Wasserversorgers eintragen – stehen meist kostenlos auf dessen Website.</small>
+      <small>Startwerte: Nürnberg Zentral nach N-ERGIE-Analyse 2026; weitere Gebiete stehen in der Profilliste.
+        Für einen anderen Wohnort trägst du die Werte deines Versorgers ein – meist kostenlos auf dessen Website.</small>
       <div class="row" style="align-items:end">
         <div style="flex:2"><label>Wasserprofil</label><select id="wProfile"></select></div>
         <div><button id="wProfileLoad" type="button">Laden</button></div>
@@ -284,11 +243,11 @@
 </section>
 
 <section class="panel" id="tab-maischen">
-<p class="intro">Wie das Malz gemaischt und das Bier vergoren wird: Temperaturrasten für den Maischvorgang,
-  danach Gärtemperatur, Gärplan, Lagerung und die Karbonisierung beim Abfüllen (die Hefe wählst du im Rezept).</p>
+<p class="intro">Hier legst du Temperaturrasten, Gärtemperatur, Reifung und Kohlensäure fest.
+  Die Hefe wählst du im Rezept; den Terminplan kannst du als Kalender exportieren.</p>
 <h2>Maischen</h2>
-<p class="sect-desc">Die Rasten bestimmen, wie vergärbar die Würze wird: kühlere Verzuckerung (62–64 °C) ergibt ein trockenes,
-  wärmere (68–70 °C) ein vollmundiges Bier. Vorschlag des Stils übernehmen oder eigene Rasten anlegen.</p>
+<p class="sect-desc">Kühlere Verzuckerung bei 62–64 °C macht das Bier eher trocken, 68–70 °C eher vollmundig.
+  Übernimm den Stil-Vorschlag oder lege eigene Rasten an.</p>
 <div class="card">
   <div id="mashInfo"></div>
   <div class="tbl"><table>
@@ -303,8 +262,8 @@
 </div>
 
 <h2>Gärführung</h2>
-<p class="sect-desc">Gärtemperatur und gewünschte Kohlensäure für die im Rezept gewählte Hefe. Daraus ergeben sich
-  ein Gärplan Tag für Tag, die Reifezeit und die Zuckermenge für die Flaschengärung.</p>
+<p class="sect-desc">Temperatur und Ziel-CO₂ gelten für die gewählte Hefe.
+  Daraus entstehen Gärplan, Reifezeit und Zuckermenge für die Flaschengärung.</p>
 <div class="card">
   <div class="row">
     <div style="flex:1;min-width:260px">
@@ -318,33 +277,33 @@
   <h3 style="font-size:1rem">Temperatur- und Zeitplan</h3>
   <div class="tbl"><table><thead><tr><th>Tag</th><th>Datum</th><th>°C</th><th>Was tun</th></tr></thead><tbody id="fPlan"></tbody></table></div>
   <p><button id="icsBtn" type="button">Gärplan als Kalender exportieren (.ics)</button>
-    <small>Für Google-, Apple- oder Outlook-Kalender: Datei öffnen bzw. importieren. Termine sind ganztägig und Richtwerte – nach gemessener Dichte entscheiden.</small></p>
+    <small>Für Google-, Apple- oder Outlook-Kalender: Datei öffnen oder importieren.
+      Ganztägige Richtwerte – die gemessene Dichte bleibt maßgeblich.</small></p>
   <div id="fNotes"></div>
 </div>
 <p class="next"><button type="button" data-go="brautag">Weiter: Brautag &rarr;</button></p>
 </section>
 
 <section class="panel" id="tab-brautag">
-<p class="intro">Der komplette Ablauf für den Brautag – aus allen vorherigen Schritten zusammengestellt:
-  Mengen, Temperaturen, Zeiten und Hopfengaben in der richtigen Reihenfolge. Zum Mitnehmen als PDF exportieren
-  oder im Tab „Einkauf &amp; Rezepte“ den Brauzettel zum Abhaken drucken.</p>
+<p class="intro">Alle Mengen, Temperaturen, Zeiten und Hopfengaben für den Brautag in einer Reihenfolge.
+  Als PDF mitnehmen oder unter „Einkauf &amp; Rezepte“ den Brauzettel zum Abhaken drucken.</p>
 <div class="row" style="align-items:center;justify-content:space-between;margin-top:1rem">
   <h2 style="margin:0">Brautag-Ablauf</h2>
   <div><button id="bmOpen" type="button" class="primary">Brautag-Modus starten</button>
     <button id="pdfBtn" type="button">Als PDF exportieren</button></div>
 </div>
-<p class="sect-desc">Der Brautag-Modus führt dich am Kessel Schritt für Schritt durch den Tag: große Anzeige, Timer für Rasten,
-  Kochen und Whirlpool, Signal bei jeder Hopfengabe. Der Bildschirm bleibt an, der Fortschritt wird gemerkt.</p>
+<p class="sect-desc">Der Brautag-Modus führt am Kessel durch die einzelnen Schritte: große Anzeige, Timer und Signale für Hopfengaben.
+  Der Bildschirm bleibt an, der Fortschritt wird zwischengespeichert.</p>
 <div class="card" style="margin-top:.5rem"><div id="mashOut" class="rp"></div></div>
 <p class="next"><button type="button" data-go="einkauf">Weiter: Einkauf &amp; Rezepte &rarr;</button></p>
 </section>
 
 <section class="panel" id="tab-einkauf">
-<p class="intro">Rezept sichern und Zutaten besorgen: speichern, exportieren, den Brauzettel drucken
-  und eine Einkaufsliste für alle Zutaten erstellen.</p>
+<p class="intro">Rezepte speichern und austauschen, Brauzettel drucken und die Zutatenliste erstellen.
+  Hier liegen auch Datensicherung und Zutatenlager.</p>
 <h2>Rezepte</h2>
-<p class="sect-desc">Gespeicherte Rezepte liegen nur in diesem Browser. Mit „Export“ sicherst du ein Rezept als Datei
-  (z. B. als Backup oder zum Weitergeben), mit der Dateiauswahl daneben importierst du es wieder.</p>
+<p class="sect-desc">Gespeicherte Rezepte bleiben in diesem Browser. Der Export legt eine Datei für Backup oder Weitergabe an;
+  über die Dateiauswahl importierst du sie wieder.</p>
 <div class="card">
   <div class="row" style="align-items:end">
     <div><label>Rezeptname</label><input id="rName" type="text" placeholder="z. B. Helles 2026-01"></div>
@@ -358,14 +317,13 @@
     <input id="rImport" type="file" accept=".json,.xml,application/json,text/xml,application/xml" style="width:auto" aria-label="Rezeptdatei importieren (JSON oder BeerXML)">
     <button id="rPrint" type="button">Brauzettel drucken</button>
   </p>
-  <small>Rezepte werden nur lokal in diesem Browser gespeichert. Für ein Backup nutze den Export (JSON).
-    BeerXML ist das Austauschformat anderer Brauprogramme; dabei gehen app-eigene Angaben wie Gerät und Wasserprofil verloren.</small>
+  <small>Nur lokaler Browser-Speicher: Für ein Backup JSON exportieren. BeerXML tauscht Rezepte mit anderen Brauprogrammen aus;
+    geräteeigene Angaben und Wasserprofile gehen dabei verloren.</small>
 </div>
 
 <h2>Datensicherung</h2>
-<p class="sect-desc">Sichert alle Daten dieses Browsers in einer Datei: gespeicherte Rezepte, das aktuelle Rezept, eigene Geräte,
-  eigene Wasserprofile, Zutatenlager, Sudbuch und Farbschema. Damit ziehst du auf einen anderen Rechner um oder holst alles zurück,
-  nachdem der Browser-Speicher gelöscht wurde.</p>
+<p class="sect-desc">Eine Datei für alles in diesem Browser: Rezepte, aktueller Entwurf, eigene Geräte und Wasserprofile, Lager, Sudbuch und Farbschema.
+  Damit ziehst du auf einen anderen Rechner um oder stellst deine Daten nach dem Löschen des Browser-Speichers wieder her.</p>
 <div class="card">
   <p>
     <button id="bkExport" type="button" class="primary">Alles sichern</button>
@@ -376,8 +334,8 @@
 </div>
 
 <h2>Zutatenlager</h2>
-<p class="sect-desc">Was du schon zu Hause hast: Malz, Hopfen, Hefe und Zusätze mit Menge. Die Einkaufsliste zieht den Bestand ab,
-  und nach dem Brautag buchst du die Rezeptmengen mit einem Klick vom Lager ab. Der Bestand liegt nur in diesem Browser.</p>
+<p class="sect-desc">Trage ein, was du vorrätig hast. Die Einkaufsliste zieht den Bestand ab; nach dem Brauen buchst du die Rezeptmengen auf Klick aus.
+  Auch das Lager bleibt in diesem Browser.</p>
 <div class="card">
   <div class="tbl"><table>
     <thead><tr><th>Zutat</th><th>Art</th><th>Bestand</th><th>Einheit</th><th>Bedarf Rezept</th><th></th></tr></thead>
@@ -394,8 +352,8 @@
 </div>
 
 <h2>Einkaufshilfe</h2>
-<p class="sect-desc">Die Liste folgt automatisch dem aktuellen Rezept – mit Sicherheitszuschlag fürs Malz, gerundeten
-  Hopfenpackungen, Hefepäckchen, Wasserzusätzen und Flaschen. Was im Zutatenlager ist, wird abgezogen.</p>
+<p class="sect-desc">Die Liste folgt dem aktuellen Rezept: Malz mit Sicherheitszuschlag, Hopfen in Packungsgrößen,
+  dazu Hefe, Wasserzusätze und Flaschen. Vorhandener Lagerbestand wird abgezogen.</p>
 <div class="card">
   <div class="row" style="align-items:end">
     <div><label>Sicherheitszuschlag Malz (%)</label><input id="shZ" type="number" step="1" min="0" value="3"></div>
@@ -405,20 +363,20 @@
     <div><button id="shCopy" type="button">Liste kopieren</button> <button id="shPrint" type="button">Drucken</button></div>
   </div>
   <div id="shopOut"></div>
-  <small>Die Liste folgt immer dem aktuellen Rezept. Was du schon da hast, hakst du ab (nur in dieser Sitzung).</small>
+  <small>Abgehakte Zutaten gelten nur für diese Sitzung.</small>
 </div>
 <p class="next"><button type="button" data-go="braukasten">Weiter: Braukasten &rarr;</button></p>
 </section>
 
 <section class="panel" id="tab-braukasten">
-<p class="intro">Hilfsrechner für Messungen am Brautag und danach – z. B. Ausbeute prüfen, Dichte umrechnen, Alkohol bestimmen,
-  Hefestarter planen oder Zucker fürs Abfüllen berechnen. Jeder Rechner funktioniert für sich; wo ein Ergebnis ins Rezept
-  übernommen werden kann, gibt es einen Knopf dafür.</p>
+<p class="intro">Kleine Rechner für deine Messwerte – am Brautag und danach: Ausbeute, Dichte, Alkohol, Hefestarter und Abfüllzucker.
+  Jeder Rechner funktioniert allein; manche Ergebnisse lassen sich ins Rezept oder Gerät übernehmen.</p>
 <h2>Braukasten (Hilfsrechner)</h2>
 <div class="card" id="tools">
   <details open>
     <summary>Sudhausausbeute aus Messwerten</summary>
-    <p class="sect-desc">Nach dem Kochen Stammwürze und Menge messen: zeigt, wie viel Extrakt deine Anlage wirklich aus dem Malz holt. Den Wert kannst du fürs nächste Rezept übernehmen.</p>
+    <p class="sect-desc">Stammwürze und Menge nach dem Kochen eintragen. Der Rechner zeigt, wie viel Extrakt deine Anlage aus dem Malz holt;
+      den Wert kannst du fürs nächste Rezept übernehmen.</p>
     <div class="row" style="align-items:end">
       <div><label>Gemessene Stammwürze (nach dem Kochen)</label><input id="meVal" type="number" step="0.001"></div>
       <div><label>Einheit</label>
@@ -430,7 +388,8 @@
 
   <details>
     <summary>Alphasäure-Rechner (Hopfen-α weicht vom Rezept ab)</summary>
-    <p class="sect-desc">Dein Hopfen hat einen anderen α-Wert als im Rezept? Rechnet die Menge für die gleiche Bittere um – und kann sie direkt auf eine Hopfengabe anwenden.</p>
+    <p class="sect-desc">Anderer α-Wert auf dem Hopfenbeutel? Rechne die Menge für dieselbe Bittere um
+      und übernimm sie auf Wunsch in eine Hopfengabe.</p>
     <div class="row" style="align-items:end">
       <div><label>Menge laut Rezept (g)</label><input id="acG" type="number" step="0.1" value="30"></div>
       <div><label>α laut Rezept (%)</label><input id="acA0" type="number" step="0.1" value="12"></div>
@@ -448,7 +407,7 @@
 
   <details>
     <summary>Stammwürze umrechnen (°P / SG / Brix)</summary>
-    <p class="sect-desc">Spindel, Refraktometer und Rezepte nutzen verschiedene Einheiten – hier rechnest du sie ineinander um.</p>
+    <p class="sect-desc">Rechnet °Plato, SG und Brix ineinander um – für Spindel, Refraktometer und fremde Rezepte.</p>
     <div class="row" style="align-items:end">
       <div><label>Wert</label><input id="cvVal" type="number" step="0.001" value="12"></div>
       <div><label>Einheit</label>
@@ -459,7 +418,7 @@
 
   <details>
     <summary>IBU-Einzelrechner (eine Hopfengabe)</summary>
-    <p class="sect-desc">Wie viel Bittere bringt eine einzelne Gabe? Praktisch zum Ausprobieren, unabhängig vom Rezept.</p>
+    <p class="sect-desc">Bittere einer einzelnen Hopfengabe berechnen, ohne das aktuelle Rezept zu verändern.</p>
     <div class="row" style="align-items:end">
       <div><label>Menge (g)</label><input id="ibG" type="number" step="0.1" value="30"></div>
       <div><label>α (%)</label><input id="ibA" type="number" step="0.1" value="12"></div>
@@ -475,7 +434,7 @@
 
   <details>
     <summary>Hopfenalterung (α-Verlust bei Lagerung)</summary>
-    <p class="sect-desc">Hopfen verliert beim Lagern Alphasäure. Schätzt den aktuellen α-Wert älterer Packungen.</p>
+    <p class="sect-desc">Schätzt den α-Wert einer älteren Hopfenpackung nach Lagerzeit und Lagerung.</p>
     <div class="row" style="align-items:end">
       <div><label>α zum Erntezeitpunkt (%)</label><input id="haA" type="number" step="0.1" value="12"></div>
       <div><label>Lagerzeit (Monate)</label><input id="haM" type="number" step="0.5" value="12"></div>
@@ -486,7 +445,7 @@
 
   <details>
     <summary>Aräometer: Temperaturkorrektur</summary>
-    <p class="sect-desc">Die Spindel ist auf eine Temperatur geeicht (meist 20 °C). Misst du wärmere Würze, korrigiert dieser Rechner den Wert.</p>
+    <p class="sect-desc">Korrigiert den Spindelwert, wenn die Probe wärmer oder kälter als die Eichtemperatur ist (meist 20 °C).</p>
     <div class="row" style="align-items:end">
       <div><label>Messwert (SG, z. B. 1.048)</label><input id="fcS" type="number" step="0.001" value="1.048"></div>
       <div><label>Probentemperatur (°C)</label><input id="fcT" type="number" step="0.5" value="28"></div>
@@ -497,7 +456,7 @@
 
   <details>
     <summary>Refraktometer: Messwert in vergorener Würze</summary>
-    <p class="sect-desc">Alkohol verfälscht die Refraktometer-Anzeige. Mit dem Brix-Wert vor und während der Gärung erhältst du die echte Restdichte und den Alkohol.</p>
+    <p class="sect-desc">Alkohol verfälscht die Anzeige. Aus Brix vor und während der Gärung schätzt der Rechner Restdichte und Alkohol.</p>
     <div class="row" style="align-items:end">
       <div><label>Brix vor der Gärung</label><input id="rfBi" type="number" step="0.1" value="15"></div>
       <div><label>Brix jetzt (vergoren)</label><input id="rfBf" type="number" step="0.1" value="8"></div>
@@ -509,7 +468,7 @@
 
   <details>
     <summary>Alkohol & Vergärungsgrad</summary>
-    <p class="sect-desc">Aus Stammwürze und gemessenem Restextrakt (Spindel) den Alkoholgehalt und den Vergärungsgrad bestimmen.</p>
+    <p class="sect-desc">Aus Stammwürze und gemessenem Restextrakt werden Alkoholgehalt und Vergärungsgrad berechnet.</p>
     <div class="row" style="align-items:end">
       <div><label>Stammwürze (°P)</label><input id="abO" type="number" step="0.1" value="12"></div>
       <div><label>Restextrakt scheinbar (°P)</label><input id="abR" type="number" step="0.1" value="2.5"></div>
@@ -520,7 +479,7 @@
 
   <details>
     <summary>Verdünnen / Aufstärken (Stammwürze anpassen)</summary>
-    <p class="sect-desc">Stammwürze nach dem Kochen zu hoch oder zu niedrig? Zeigt, wie viel Wasser bzw. Zucker oder Malzextrakt du zugeben musst.</p>
+    <p class="sect-desc">Zu hohe oder zu niedrige Stammwürze nach dem Kochen? Der Rechner nennt die nötige Menge Wasser, Zucker oder Malzextrakt.</p>
     <div class="row" style="align-items:end">
       <div><label>Würzemenge (L)</label><input id="dlV" type="number" step="0.5" value="23"></div>
       <div><label>Aktuelle Stammwürze (°P)</label><input id="dlP1" type="number" step="0.1" value="13.5"></div>
@@ -532,7 +491,8 @@
 
   <details>
     <summary>Hefestarter</summary>
-    <p class="sect-desc">Für Flüssighefe: Reicht eine Packung, oder brauchst du einen Starter – und wie groß? Trockenhefe braucht keinen Starter.</p>
+    <p class="sect-desc">Prüft bei Flüssighefe, ob eine Packung reicht und wie groß ein Starter sein sollte.
+      Trockenhefe braucht keinen Starter.</p>
     <div class="row" style="align-items:end">
       <div><label>Würzemenge (L)</label><input id="stV" type="number" step="0.5" value="23"></div>
       <div><label>Stammwürze (°P)</label><input id="stP" type="number" step="0.1" value="12"></div>
@@ -548,7 +508,7 @@
 
   <details>
     <summary>Einmaischtemperatur (Strike-Wasser)</summary>
-    <p class="sect-desc">Kaltes Malz kühlt das Wasser ab. Berechnet, wie heiß der Hauptguss sein muss, damit die erste Rast stimmt.</p>
+    <p class="sect-desc">Berechnet die notwendige Hauptgusstemperatur, damit die erste Rast trotz kalten Malzes die Zieltemperatur erreicht.</p>
     <div class="row" style="align-items:end">
       <div><label>Schüttung (kg)</label><input id="skK" type="number" step="0.1" value="5"></div>
       <div><label>Hauptguss (L)</label><input id="skL" type="number" step="0.5" value="15"></div>
@@ -561,7 +521,8 @@
 
   <details>
     <summary>Verdampfungsrate messen</summary>
-    <p class="sect-desc">Volumen vor und nach dem Kochen messen: ergibt die Verdampfung deiner Anlage. Per Knopf ins Braugerät übernehmen – dann stimmen die Wassermengen.</p>
+    <p class="sect-desc">Volumen vor und nach dem Kochen eintragen. Das Ergebnis kannst du ins Braugerät übernehmen,
+      damit die Wassermengen besser passen.</p>
     <div class="row" style="align-items:end">
       <div><label>Volumen vor dem Kochen (L)</label><input id="evV1" type="number" step="0.1" value="28"></div>
       <div><label>Volumen nach dem Kochen (L)</label><input id="evV2" type="number" step="0.1" value="24.5"></div>
@@ -573,7 +534,8 @@
 
   <details>
     <summary>Zucker für die Flaschengärung (Priming)</summary>
-    <p class="sect-desc">Wie viel Zucker für die gewünschte Kohlensäure in die Flaschen muss – abhängig von der Restkohlensäure nach der Gärung.</p>
+    <p class="sect-desc">Berechnet die Zuckermenge für die gewünschte Kohlensäure aus Biermenge, höchster Gärtemperatur und Zuckerart;
+      die Restkohlensäure wird berücksichtigt.</p>
     <div class="row" style="align-items:end">
       <div><label>Biermenge (L)</label><input id="pmV" type="number" step="0.5" value="22"></div>
       <div><label>Ziel-CO₂ (g/l)</label><input id="pmC" type="number" step="0.1" value="5"></div>
@@ -586,7 +548,7 @@
 
   <details>
     <summary>Karbonisierungsdruck (Fass)</summary>
-    <p class="sect-desc">Für Fass oder Keg: welcher Überdruck bei welcher Temperatur die gewünschte Kohlensäure ergibt.</p>
+    <p class="sect-desc">Überdruck für Fass oder Keg aus Biertemperatur und gewünschtem CO₂-Gehalt.</p>
     <div class="row" style="align-items:end">
       <div><label>Biertemperatur (°C)</label><input id="pdT" type="number" step="0.5" value="3"></div>
       <div><label>Ziel-CO₂ (Volumen)</label><input id="pdV" type="number" step="0.1" value="2.5"></div>
@@ -597,7 +559,7 @@
 
   <details>
     <summary>Farbe umrechnen (EBC / SRM / Lovibond)</summary>
-    <p class="sect-desc">Malz- und Bierfarben werden je nach Quelle in EBC, SRM oder °Lovibond angegeben – hier umrechnen.</p>
+    <p class="sect-desc">Rechnet EBC, SRM und °Lovibond ineinander um.</p>
     <div class="row" style="align-items:end">
       <div><label>Wert</label><input id="coV" type="number" step="0.1" value="10"></div>
       <div><label>Einheit</label><select id="coU"><option value="ebc">EBC</option><option value="srm">SRM</option><option value="lov">°Lovibond</option></select></div>
@@ -607,19 +569,18 @@
 
   <details>
     <summary>Rezeptwerte in allen Einheiten</summary>
-    <p class="sect-desc">Das aktuelle Rezept in metrischen und US-Einheiten – nützlich für englischsprachige Rezepte und Foren.</p>
+    <p class="sect-desc">Das aktuelle Rezept in metrischen und US-Einheiten – zum Vergleich mit englischsprachigen Rezepten.</p>
     <div id="unitOut"></div>
   </details>
 </div>
 </section>
 
 <section class="panel" id="tab-sudbuch">
-<p class="intro">Dein Brautagebuch: Jeder Sud mit den geplanten und den gemessenen Werten, Notizen und Bewertung.
-  Aus den Messungen berechnet das Tool die echte Sudhausausbeute und Verdampfung deiner Anlage – so werden die
-  nächsten Rezepte genauer.</p>
+<p class="intro">Hier bleibt festgehalten, was am Brautag wirklich passiert ist: Planwerte, Messungen, Notizen und Bewertung.
+  Die App berechnet daraus Ausbeute und Verdampfung deiner Anlage; übernehmen kannst du beides für die nächsten Rezepte.</p>
 <h2>Sude</h2>
-<p class="sect-desc">Am Brautag das aktuelle Rezept als Sud eintragen (geht auch am Ende des Brautag-Modus), danach die Messwerte ergänzen.
-  Die Sude liegen nur in diesem Browser – „Alles sichern“ im Tab „Einkauf &amp; Rezepte“ nimmt sie mit.</p>
+<p class="sect-desc">Trage das aktuelle Rezept am Brautag als Sud ein – auch am Ende des Brautag-Modus – und ergänze später die Messwerte.
+  „Alles sichern“ unter „Einkauf &amp; Rezepte“ schließt das Sudbuch ein.</p>
 <div class="card">
   <p><button id="logAdd" type="button" class="primary">Aktuelles Rezept als Sud eintragen</button></p>
   <div id="logList"></div>
@@ -628,6 +589,7 @@
 </section>
 
 <footer class="site-footer">
+  <span class="footer-signoff">Für den eigenen Braukeller gemacht.</span><br>
   Alle Werte sind Richtwerte und Näherungen – ohne Gewähr, bitte mit eigenen Messungen abgleichen.<br>
   Genannte Marken, Braugeräte und Biere gehören ihren Inhabern. Es besteht keine Verbindung zu den Herstellern oder Brauereien.<br>
   <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a><br>
@@ -654,7 +616,6 @@
 <script src="js/calc/water.js"></script>
 <script src="js/calc/mash.js"></script>
 <script src="js/calc/fermentation.js"></script>
-<script src="js/calc/clone.js"></script>
 <script src="js/calc/tools.js"></script>
 <script src="js/ui/hops.js"></script>
 <script src="js/ui/aroma.js"></script>
@@ -667,7 +628,6 @@
 <script src="js/ui/device.js"></script>
 <script src="js/ui/grist.js"></script>
 <script src="js/ui/alpha.js"></script>
-<script src="js/ui/clone.js"></script>
 <script src="js/ui/start.js"></script>
 <script src="js/ui/undo.js"></script>
 <script src="js/ui/theme.js"></script>

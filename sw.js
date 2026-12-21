@@ -6,15 +6,15 @@
 // Strategie: zuerst das Netz (Updates kommen sofort an), bei Fehler oder nach 4 s der Cache.
 // Neue Dateien in index.html muessen auch in FILES stehen (prueft tests/pwa.test.js).
 // ============================================================
-const CACHE='brau-tool-v1';
+const CACHE='brau-tool-v4';
 const FILES=[
   './','index.html','impressum.html','datenschutz.html','favicon.svg','icon-maskable.svg','manifest.webmanifest','css/style.css',
   'js/core/state.js','js/core/format.js','js/core/color.js','js/core/units.js',
   'js/data/malts.js','js/data/adjuncts.js','js/data/styles.js','js/data/abv-ranges.js','js/data/beers.js','js/data/hops.js',
   'js/data/water.js','js/data/yeast.js','js/data/lager.js','js/data/mash.js','js/data/devices.js',
-  'js/calc/recipe.js','js/calc/hops.js','js/calc/water.js','js/calc/mash.js','js/calc/fermentation.js','js/calc/clone.js','js/calc/tools.js',
+  'js/calc/recipe.js','js/calc/hops.js','js/calc/water.js','js/calc/mash.js','js/calc/fermentation.js','js/calc/tools.js',
   'js/ui/hops.js','js/ui/aroma.js','js/ui/adds.js','js/ui/water.js','js/ui/ferment.js','js/ui/mash-edit.js','js/ui/units.js',
-  'js/ui/style.js','js/ui/device.js','js/ui/grist.js','js/ui/alpha.js','js/ui/clone.js','js/ui/start.js','js/ui/undo.js',
+  'js/ui/style.js','js/ui/device.js','js/ui/grist.js','js/ui/alpha.js','js/ui/start.js','js/ui/undo.js',
   'js/ui/theme.js','js/ui/a11y.js','js/ui/render.js',
   'js/report/css.js','js/report/charts.js','js/report/report.js',
   'js/features/storage.js','js/features/brauzettel.js','js/features/shop.js','js/features/stock.js','js/features/calendar.js',

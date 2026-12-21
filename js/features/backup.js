@@ -74,9 +74,10 @@ function parseBackup(text){
   const data={}, skipped=[];
 
   // Rezepte: einzeln pruefen; Objekt ohne Prototyp, damit Namen wie "__proto__" normale Eintraege sind.
+  // Namen und Anzahl nicht kuerzen: Das wuerde sonst Rezepte still ueberschreiben oder auslassen.
   const rez=Object.create(null);
-  if(isObj(d.rezepte)) Object.keys(d.rezepte).slice(0,1000).forEach(name=>{
-    const n=String(name).slice(0,100);
+  if(isObj(d.rezepte)) Object.keys(d.rezepte).forEach(name=>{
+    const n=String(name);
     try{ const s=sanitizeSnapshot(d.rezepte[name]); delete s.name; rez[n]=s; }catch(e){ skipped.push(n); }
   });
   data.rezepte=Object.keys(rez).length?rez:null;
@@ -115,24 +116,47 @@ function backupSummary(c){
 
 /**
  * Schreibt geprueften Inhalt (aus parseBackup) in den localStorage und ERSETZT dabei alle gesicherten Bereiche:
- * Bereiche, die in der Sicherung fehlen oder leer sind, werden geloescht. Rueckgabe true bei Erfolg.
- * Schlaegt ein Schreibvorgang fehl (Speicher voll), wird der vorherige Stand wiederhergestellt.
+ * Bereiche, die in der Sicherung fehlen oder leer sind, werden geloescht.
+ * Rueckgabe {ok, error, rollbackErrors}: So kann die Oberflaeche zwischen einem vollstaendigen Rollback
+ * und einem zusaetzlich fehlgeschlagenen Rollback unterscheiden. Vor dem Schreiben werden alle Werte serialisiert.
  */
-function writeBackupData(data){
+function writeBackupDataDetailed(data){
   const before={};
-  Object.values(BACKUP_PARTS).forEach(([key])=>{ try{ before[key]=localStorage.getItem(key); }catch(e){ before[key]=null; } });
+  try{
+    Object.values(BACKUP_PARTS).forEach(([key])=>{ before[key]=localStorage.getItem(key); });
+  }catch(error){ return {ok:false,error,rollbackErrors:[]}; }
+
+  const next={};
   try{
     Object.entries(BACKUP_PARTS).forEach(([k,[key,kind]])=>{
       const v=data[k];
-      if(v==null) localStorage.removeItem(key);
-      else localStorage.setItem(key,kind==='json'?JSON.stringify(v):String(v));
+      next[key]=v==null?null:(kind==='json'?JSON.stringify(v):String(v));
     });
-    return true;
-  }catch(e){
-    Object.entries(before).forEach(([key,v])=>{ try{ if(v==null) localStorage.removeItem(key); else localStorage.setItem(key,v); }catch(e2){} });
-    return false;
+  }catch(error){ return {ok:false,error,rollbackErrors:[]}; }
+
+  try{
+    Object.entries(BACKUP_PARTS).forEach(([k,[key]])=>{
+      const v=next[key];
+      if(v==null) localStorage.removeItem(key);
+      else localStorage.setItem(key,v);
+    });
+    return {ok:true,error:null,rollbackErrors:[]};
+  }catch(error){
+    const rollbackErrors=[];
+    // Zuerst neue Werte entfernen: Das gibt Speicher frei, bevor die alten Werte zurueckgeschrieben werden.
+    Object.values(BACKUP_PARTS).forEach(([key])=>{
+      try{ localStorage.removeItem(key); }catch(e){ rollbackErrors.push(`${key}: ${e.message||e}`); }
+    });
+    Object.entries(before).forEach(([key,value])=>{
+      if(value==null) return;
+      try{ localStorage.setItem(key,value); }catch(e){ rollbackErrors.push(`${key}: ${e.message||e}`); }
+    });
+    return {ok:false,error,rollbackErrors};
   }
 }
+
+/** Kompatible Kurzform fuer bestehende Aufrufstellen; Details liefert writeBackupDataDetailed(). */
+function writeBackupData(data){ return writeBackupDataDetailed(data).ok; }
 
 /** Knopf "Alles sichern": Sicherungsdatei herunterladen. */
 function exportBackup(){
@@ -158,9 +182,13 @@ function importBackupFile(input){
       'ACHTUNG: Alle Rezepte, Geräte, Wasserprofile, das Lager und das Sudbuch in diesem Browser werden durch die Sicherung ersetzt. '+
       'Tipp: Vorher mit „Alles sichern“ den jetzigen Stand sichern.')) return;
     state.draftOn=false; // verhindert, dass das aktuelle Rezept den wiederhergestellten Entwurf ueberschreibt
-    if(!writeBackupData(res.data)){
+    const result=writeBackupDataDetailed(res.data);
+    if(!result.ok){
       state.draftOn=true;
-      alert('Wiederherstellen nicht möglich (Browser-Speicher voll oder gesperrt). Es wurde nichts verändert.');
+      const message='Wiederherstellen nicht möglich (Browser-Speicher voll oder gesperrt).';
+      alert(result.rollbackErrors.length
+        ? message+' ACHTUNG: Das Rückrollen ist ebenfalls fehlgeschlagen. Bitte prüfe die gespeicherten Daten und stelle notfalls ein vorheriges Backup wieder her.'
+        : message+' Es wurde nichts verändert.');
       return;
     }
     location.reload();

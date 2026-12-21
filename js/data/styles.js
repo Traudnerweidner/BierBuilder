@@ -3,6 +3,7 @@
 // Zweck:    Alle Bierstile mit Standardschuettung und Rezeptvorlagen.
 // Hinweis:  Fuer jeden neuen Stil muessen auch die Tabellen in abv-ranges.js, hops.js (HOPSTYLE),
 //           water.js (WSTYLE), yeast.js (FSTYLE), mash.js und lager.js einen Eintrag mit demselben Schluessel bekommen.
+//           Bei Bedarf in STYLE_GROUPS einordnen; sonst erscheint der Stil unter "Weitere Stile".
 //           tests/data.test.js prueft, dass Standardschuettung und Vorlagen zum eigenen Stil passen
 //           (Summe 100 %, Farbe im Bereich, Malzanteile im typischen Bereich).
 // ============================================================
@@ -21,8 +22,7 @@
  *   note     optionaler Hinweis zum Brauen des Stils (wird im Tab Rezept angezeigt)
  *   none     true = keine Stilvorgabe (nur 'eigen'): leere Schuettung, weite Bereiche, Stil-Check und Stilfarben aus
  */
-/** Reihenfolge = Reihenfolge in allen Auswahllisten: deutsche Lager hell -> dunkel, Bock, Weizen, deutsche
- *  obergaerige und Sauerbiere, belgisch, britisch/irisch, amerikanisch; 'eigen' zuletzt. */
+/** Die Objekt-Reihenfolge gilt innerhalb der fachlichen Gruppen aus STYLE_GROUPS; 'eigen' steht separat. */
 const STYLES = {
   helles:{n:'Helles Lager',og:[11,13,12],ebc:[6,10],grist:[['pils',94],['carahell',4,0,5],['melano',2,0,3]],
     recipes:[{n:'Landbier-Helles (Stil)',grist:[['pils',95],['carahell',3],['melano',2]]},{n:'Klassisches Helles (nur Pilsner)',grist:[['pils',100]]}]},
@@ -101,6 +101,16 @@ const STYLES = {
     recipes:[{n:'Juice Bomb NEIPA (Stil)',grist:[['pale',60],['hafer',20],['weizen',15],['carapils',5]]},{n:'Session NEIPA (Stil)',grist:[['pale',65],['hafer',20],['weizen',10],['carapils',5]]}]},
   eigen:{n:'Eigenes Rezept (ohne Stilvorgabe)',none:true,og:[5,25,12],ebc:[2,200],grist:[],recipes:[]},
 };
+/** Fachliche Gruppen fuer beide Stil-Dropdowns. Nicht zugeordnete neue Stile erscheinen unter "Weitere Stile". */
+const STYLE_GROUPS=[
+  ['Deutsche Lager & Kellerbiere',['helles','pils','export','kellerbier','landbier','wiener','maerzen','rotbier','dunkel','schwarz','rauch']],
+  ['Bock & Doppelbock',['bock','doppelbock']],
+  ['Weizen, Kölsch & Altbier',['weizen','weizendunkel','kolsch','alt']],
+  ['Sauerbiere',['berliner','gose']],
+  ['Belgisch & Saison',['witbier','saison','tripel']],
+  ['Britisch & Irisch',['irish','brown','porter','stout','barleywine']],
+  ['Amerikanisch & hopfenbetont',['pale','ipa','nepa','neipa']],
+];
 /** Schluessel des Zustands "ohne Stilvorgabe" (Start -> Selbst gestalten): leere Schuettung, keine Stil-Pruefungen. */
 const NO_STYLE='eigen';
 /** true, wenn der Stil keine Vorgaben macht (keine Stilbereiche, kein Stil-Check). */

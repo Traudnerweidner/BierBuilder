@@ -44,6 +44,18 @@ const bxKids=(n,tag)=>n?n.kids.filter(k=>k.tag===tag):[];
 const bxTxt=(n,tag)=>{ const k=bxKid(n,tag); return k?k.text.trim():''; };
 const bxNum=(n,tag)=>{ const t=bxTxt(n,tag).replace(',','.'); if(t==='') return undefined; const v=parseFloat(t); return isFinite(v)?v:undefined; };
 const bxBool=(n,tag)=>/^true$/i.test(bxTxt(n,tag));
+/** App-eigene, in standardkonforme FERMENTABLE-NOTIZEN eingebettete Zeitangabe fuer verlustfreie Rundreisen. */
+const BX_TIMING_RE=/Brau-Tool-Zugabe:\s*when=(boil|ferm|bottle);\s*t=(\d+(?:[.,]\d+)?)/i;
+function bxTimingNote(a){
+  const when=ADD_WHEN[a.when]?a.when:'boil', raw=+a.t, t=Number.isFinite(raw)?Math.max(0,raw):0;
+  return `Brau-Tool-Zugabe: when=${when}; t=${t}`;
+}
+function bxTimingFromFermentable(f,late,id){
+  const m=bxTxt(f,'NOTES').match(BX_TIMING_RE);
+  if(m){ const t=Number(m[2].replace(',','.')); if(Number.isFinite(t)) return {when:m[1].toLowerCase(),t:Math.min(600,Math.max(0,t))}; }
+  // Aeltere und fremde Dateien haben keine Zeitnotiz: bisheriges, dokumentiertes Fallbackverhalten beibehalten.
+  return {when:late?'ferm':'boil',t:late?ADJUNCTS[id].t:(ADJUNCTS[id].when==='boil'?ADJUNCTS[id].t:10)};
+}
 
 // ---------- Namen vergleichen ----------
 /** Kleinbuchstaben, Umlaute ausgeschrieben, Sonderzeichen als Leerzeichen: 'Caramünch® II' -> 'caramuench ii'. */
@@ -204,7 +216,7 @@ function beerXmlToSnapshot(text){
   if(!recs.length) throw new Error('kein BeerXML-Rezept gefunden');
   const R=recs[0], notes=[];
   if(recs.length>1) notes.push(`Die Datei enthält ${recs.length} Rezepte – importiert wurde das erste („${bxTxt(R,'NAME')||'ohne Namen'}“).`);
-  const name=bxTxt(R,'NAME').slice(0,100);
+  const name=bxTxt(R,'NAME');
   const type=bxTxt(R,'TYPE');
   if(/extract/i.test(type)) notes.push(`Rezepttyp „${type}“: Malzextrakt wird als Zusatz übernommen, die Schüttung ggf. nur teilweise.`);
 
@@ -218,7 +230,8 @@ function beerXmlToSnapshot(text){
     if(asAdj){
       const id=bxRule(BX_ADJ_RULES,fn,ebc)||(ft==='dry extract'?'dmehell':(ft==='extract'?'lmehell':'zucker'));
       if(!bxRule(BX_ADJ_RULES,fn,ebc)) notes.push(`„${fn}“ unbekannt – als ${ADJUNCTS[id].n} übernommen.`);
-      addAdj(id,Math.round(kg*10000)/10,late?'ferm':'boil',late?ADJUNCTS[id].t:(ADJUNCTS[id].when==='boil'?ADJUNCTS[id].t:10));
+      const timing=bxTimingFromFermentable(f,late,id);
+      addAdj(id,Math.round(kg*10000)/10,timing.when,timing.t);
       return;
     }
     let id=bxRule(BX_MALT_RULES,fn,ebc);
@@ -254,7 +267,8 @@ function beerXmlToSnapshot(text){
     else if(use==='first wort'){ type='fwh'; t=boil||60; }
     else if(use==='aroma'){ type='wp'; }
     else if(use==='mash'){ type='boil'; t=boil||60; notes.push(`Maischehopfung (${HOPS[id].n}) wird als Gabe zum Kochbeginn gerechnet.`); }
-    const form=/plug|leaf|whole/i.test(bxTxt(h,'FORM'))?'leaf':'pellet';
+    const formText=bxTxt(h,'FORM');
+    const form=/cryo|lupulin/i.test(formText)?'cryo':(/plug|leaf|whole/i.test(formText)?'leaf':'pellet');
     hops.push({id,a:Math.round(a*10)/10,type,t,g:Math.round(kg*10000)/10,form});
   });
 
@@ -263,13 +277,19 @@ function beerXmlToSnapshot(text){
     const weight=bxBool(x,'AMOUNT_IS_WEIGHT'), g=Math.round(amt*10000)/10;
     if(!(amt>0)) return;
     if(mt==='water agent'||use==='mash'){
+      // Bei Milchsäure ist die Dichte bekannt: Gewicht g / 1,2 = ml; bei Litern entspricht amt*1000 bereits ml.
       if(/lactic|milchsaeure/.test(bxNorm(mn))){ lac+=weight?g/1.2:g; return; }
       const s=bxRule(BX_SALT_RULES,mn);
-      if(s){ salts[s]=(salts[s]||0)+g; return; }
+      if(s){
+        if(!weight){ notes.push(`Wasserzusatz „${mn}“ mit Volumenangabe nicht übernommen (Dichte fehlt).`); return; }
+        salts[s]=(salts[s]||0)+g; return;
+      }
       if(mt==='water agent'){ notes.push(`Wasserzusatz „${mn}“ nicht übernommen.`); return; }
     }
     const id=bxRule(BX_MISC_RULES,mn);
     if(!id){ notes.push(`Zutat „${mn}“ nicht übernommen (keine passende Zutat in der App).`); return; }
+    // BeerXML bedeutet FALSE hier Liter, nicht Kilogramm. Ohne Dichte ist eine Gramm-Umrechnung nicht zuverlässig.
+    if(!weight){ notes.push(`Zutat „${mn}“ mit Volumenangabe nicht übernommen (Dichte fehlt; bitte Gramm angeben).`); return; }
     const when=use==='bottling'?'bottle':(use==='primary'||use==='secondary'?'ferm':'boil');
     addAdj(id,g,when,when==='boil'?Math.round(time):(when==='ferm'?Math.round(time/1440):0));
   });
@@ -328,16 +348,17 @@ function bxYeastLab(n){
 function recipeToBeerXml(){
   const r=calc(), m=mashPlan(), f=fermCalc(), s=STYLES[state.style], W=state.water;
   const name=($('rName')&&$('rName').value.trim())||s.n;
-  const V=+$('vol').value||0, boil=boilMinutes(), pre=preBoilVol(Math.max(0,kettleVol()||0),boil);
+  const V=batchVol(), boil=boilMinutes(), pre=preBoilVol(Math.max(0,kettleVol()),boil);
   const lager=f.y.ty==='lager';
   const sgOf=p=>bxN(plato2sg(p),4);
   const fermentables=r.parts.filter(p=>p.kg>0).map(p=>{ const M=MALTS[p.g.id];
     return `<FERMENTABLE>${bxTag('NAME',M.n)}<VERSION>1</VERSION><TYPE>${/flocken/i.test(M.n)?'Adjunct':'Grain'}</TYPE>${bxTag('AMOUNT',bxN(p.kg))}${bxTag('YIELD',bxN(M.y,1))}${bxTag('COLOR',bxN(ebc2lov(M.ebc),1))}</FERMENTABLE>`; });
   (state.adds||[]).filter(a=>ADJUNCTS[a.id]&&ADJUNCTS[a.id].ext>0&&a.g>0).forEach(a=>{ const d=ADJUNCTS[a.id];
     const ty=/^dme/.test(a.id)?'Dry Extract':(/^lme/.test(a.id)?'Extract':(/himbeer|kirsch|pfirsich|mango|maracuja/.test(a.id)?'Adjunct':'Sugar'));
-    fermentables.push(`<FERMENTABLE>${bxTag('NAME',d.n)}<VERSION>1</VERSION><TYPE>${ty}</TYPE>${bxTag('AMOUNT',bxN(a.g/1000))}${bxTag('YIELD',bxN(d.ext,1))}${bxTag('COLOR',bxN(ebc2lov(d.ebc),1))}<ADD_AFTER_BOIL>${a.when==='boil'?'FALSE':'TRUE'}</ADD_AFTER_BOIL></FERMENTABLE>`); });
+    fermentables.push(`<FERMENTABLE>${bxTag('NAME',d.n)}<VERSION>1</VERSION><TYPE>${ty}</TYPE>${bxTag('AMOUNT',bxN(a.g/1000))}${bxTag('YIELD',bxN(d.ext,1))}${bxTag('COLOR',bxN(ebc2lov(d.ebc),1))}<ADD_AFTER_BOIL>${a.when==='boil'?'FALSE':'TRUE'}</ADD_AFTER_BOIL>${bxTag('NOTES',bxTimingNote(a))}</FERMENTABLE>`); });
   const useOf={boil:'Boil',fwh:'First Wort',wp:'Aroma',dh:'Dry Hop'};
-  const hops=state.hops.filter(h=>h.g>0).map(h=>`<HOP>${bxTag('NAME',HOPS[h.id].n)}<VERSION>1</VERSION>${bxTag('ALPHA',bxN(h.a,1))}${bxTag('AMOUNT',bxN(h.g/1000,4))}<USE>${useOf[h.type]||'Boil'}</USE>${bxTag('TIME',h.type==='dh'?h.t*1440:(h.type==='fwh'?boil:h.t))}<FORM>${h.form==='leaf'?'Leaf':'Pellet'}</FORM></HOP>`);
+  const formOf=h=>h.form==='leaf'?'Leaf':(h.form==='cryo'?'Cryo':'Pellet');
+  const hops=state.hops.filter(h=>h.g>0).map(h=>`<HOP>${bxTag('NAME',HOPS[h.id].n)}<VERSION>1</VERSION>${bxTag('ALPHA',bxN(h.a,1))}${bxTag('AMOUNT',bxN(h.g/1000,4))}<USE>${useOf[h.type]||'Boil'}</USE>${bxTag('TIME',h.type==='dh'?h.t*1440:(h.type==='fwh'?boil:h.t))}<FORM>${formOf(h)}</FORM></HOP>`);
   const miscs=(state.adds||[]).filter(a=>ADJUNCTS[a.id]&&!(ADJUNCTS[a.id].ext>0)&&a.g>0).map(a=>{ const d=ADJUNCTS[a.id];
     const ty=a.id==='whirlfloc'?'Fining':(a.id==='naehrsalz'?'Other':'Spice'), use=a.when==='boil'?'Boil':(a.when==='bottle'?'Bottling':'Secondary');
     return `<MISC>${bxTag('NAME',d.n)}<VERSION>1</VERSION><TYPE>${ty}</TYPE><USE>${use}</USE>${bxTag('TIME',a.when==='ferm'?a.t*1440:(a.when==='boil'?a.t:0))}${bxTag('AMOUNT',bxN(a.g/1000,4))}<AMOUNT_IS_WEIGHT>TRUE</AMOUNT_IS_WEIGHT></MISC>`; });
@@ -362,7 +383,7 @@ ${bxTag('NAME',name)}
 ${bxTag('BATCH_SIZE',bxN(V,2))}
 ${bxTag('BOIL_SIZE',bxN(pre,2))}
 ${bxTag('BOIL_TIME',boil)}
-${bxTag('EFFICIENCY',bxN(+$('eff').value||0,1))}
+${bxTag('EFFICIENCY',bxN(safeEff(),1))}
 ${bxTag('OG',bxN(r.sg,4))}
 ${bxTag('FG',bxN(f.fgSg,4))}
 ${bxTag('IBU',bxN(totalIbu(),1))}

@@ -64,14 +64,19 @@ function renderGrist(r,s){
         <small>ca. ${lo.toFixed(1)}–${hi.toFixed(1)} %${none?'':` · Stil ${ar[0]}–${ar[1]} %`}</small></div>
     </div>
     Gesamtschüttung: <b>${r.totalKg.toFixed(2)} kg</b><br>
-    <small>Basis: ${r.totalKg.toFixed(2)} kg Malz${r.addKg>0?` + ${r.addKg.toFixed(2)} kg Extrakt aus Zusätzen`:''} → ${r.og} °P, Hefe ${esc(fc.y.n.replace(/^(Fermentis|Lallemand|White Labs|Wyeast) /,''))} mit ca. ${fc.att.toFixed(0)} % Vergärung${Math.abs(fc.attAll-fc.att)>=0.5?` (mit Zusätzen ${fc.attAll.toFixed(0)} %)`:''} → Restextrakt ${fc.fgP.toFixed(1)} °P</small>`;
+    <small>Basis: ${r.totalKg.toFixed(2)} kg Malz${r.addKg>0?` + ${r.addKg.toFixed(2)} kg Extrakt aus Zusätzen`:''} → ${r.og.toFixed(2)} °P${r.excessAddKg>0?` (Ziel ${r.targetOg.toFixed(1)} °P)`:''}, Hefe ${esc(fc.y.n.replace(/^(Fermentis|Lallemand|White Labs|Wyeast) /,''))} mit ca. ${fc.att.toFixed(0)} % Vergärung${Math.abs(fc.attAll-fc.att)>=0.5?` (mit Zusätzen ${fc.attAll.toFixed(0)} %)`:''} → Restextrakt ${fc.fgP.toFixed(1)} °P</small>`;
   const w=[];
-  const D=state.device, dn=esc(deviceName()), vol=+$('vol').value;
+  const D=state.device, dn=esc(deviceName()), vol=batchVol();
   if(empty) w.push(none?'Leeres Rezept: Füge unten unter „Schüttung“ dein erstes Malz hinzu – das erste Malz ist das Basismalz.':'Die Schüttung ist leer: unten ein Malz hinzufügen.');
+  if(vol<=0) w.push('Die Ausschlagmenge ist 0 L. Für die Berechnung werden mindestens 0,1 L angenommen; bitte eine positive Menge eingeben.');
+  if(r.excessAddKg>0) w.push(`Die Zusätze liefern mehr Extrakt als die eingestellte Stammwürze von ${r.targetOg.toFixed(1)} °P erlaubt. Gerechnet wird mit den tatsächlichen ${r.og.toFixed(1)} °P; reduziere die Zusätze oder erhöhe den Zielwert.`);
+  if(r.ogSaturated) w.push(`Die Stammwürze erreicht die rechnerische Obergrenze von ${OG_MAX} °P. Die eingegebene Extraktmenge kann nicht vollständig abgebildet werden; bitte Mengen reduzieren.`);
+  if(r.gristNormalized) w.push('Die Malzanteile ergaben mehr als 100 % und wurden proportional auf 100 % normiert.');
+  if(r.addClamped) w.push('Eine Zusatzmenge war ungültig oder außerhalb des erlaubten Bereichs und wurde begrenzt.');
   if(r.totalKg>D.maxKg) w.push(`Schüttung über ca. ${D.maxKg} kg: zu viel für ${dn}${D.basket?` (${esc(D.basket)})`:''}. Malzmenge bzw. Stammwürze senken oder Ausbeute prüfen.`);
   if(vol>D.maxVol) w.push(`Ausschlagmenge ${vol} L liegt über ca. ${D.maxVol} L, dem Maximum für ${dn}.`);
   r.parts.forEach(p=>{ const m=MALTS[p.g.id]; if(p.g.pct>m.max) w.push(`${m.n}: ${p.g.pct.toFixed(1)} % liegt über dem empfohlenen Maximum von ${m.max} %.`); });
-  if(!state.free&&others100(r)) w.push('Der Anteil der Zusatzmalze ist über 100 %, das Basismalz ist 0.');
+  if(!state.free&&!r.gristNormalized&&others100(r)) w.push('Der Anteil der Zusatzmalze ist über 100 %, das Basismalz ist 0.');
   if(!none&&!empty&&state.free&&(r.og<s.og[0]-0.05||r.og>s.og[1]+0.05)) w.push(`Stammwürze ${r.og.toFixed(1)} °P liegt außerhalb des Stilbereichs (${s.og[0]}–${s.og[1]} °P). Mit „Menge auf Stil-Stammwürze skalieren“ passt du sie an.`);
   $('warnings').innerHTML=w.map(t=>`<p class="${empty&&t===w[0]?'warn':'bad'}">⚠ ${t}</p>`).join('');
   const tb=$('grist'); tb.innerHTML='';
@@ -88,8 +93,8 @@ function renderGrist(r,s){
       <td>${kgCell}</td><td><small>${rec}</small></td><td>${share.toFixed(0)} %</td>
       <td>${stCheckHtml(p.g.id,p.g.pct,s)}</td>
       <td>${i?`<button type="button" aria-label="${esc(m.n)} löschen">✕</button>`:''}</td>`;
-    const pi=tr.querySelector('[data-f="pct"]'); if(pi) pi.onchange=e=>{ state.grist[i].pct=Math.min(100,Math.max(0,+e.target.value||0)); render(); };
-    const ki=tr.querySelector('[data-f="kg"]'); if(ki) ki.onchange=e=>{ state.grist[i].kg=Math.max(0,+e.target.value||0); render(); };
+    const pi=tr.querySelector('[data-f="pct"]'); if(pi) pi.onchange=e=>{ state.grist[i].pct=clampNum(e.target.value,0,100,0); render(); };
+    const ki=tr.querySelector('[data-f="kg"]'); if(ki) ki.onchange=e=>{ state.grist[i].kg=clampNum(e.target.value,0,MALT_KG_MAX,0); render(); };
     const bt=tr.querySelector('button'); if(bt) onPress(bt,()=>undoable(`${m.n} aus der Schüttung gelöscht`,()=>{ state.grist.splice(i,1); render(); }));
     tb.appendChild(tr);
   });

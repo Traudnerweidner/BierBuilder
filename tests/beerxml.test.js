@@ -192,6 +192,6 @@ test('file import detects BeerXML and shows notes in the recipe tab', async () =
   assert.match(app.el('importNotes').innerHTML, /Unbekannter Hopfen/);
   assert.equal(app.el('importNotes').style.display, '');
   assert.deepEqual(app.alerts, []);
-  app.ev(`startTemplate('helles',null)`);
+  app.ev(`startWithStyle('helles')`);
   assert.equal(app.el('importNotes').style.display, 'none', 'notes disappear with the next recipe');
 });

@@ -45,3 +45,15 @@ test('commercial beers reference existing styles', () => {
   assert.ok(beers.length > 0);
   beers.forEach(b => assert.ok(keys.includes(b.style), `${b.name}: ${b.style}`));
 });
+
+test('commercial beers: no two entries produce the same recipe', () => {
+  const beers = app.json('BEERS');
+  const names = beers.flatMap(b => b.n.split(' / '));
+  assert.equal(new Set(names).size, names.length, 'jeder Biername nur einmal');
+  const seen = new Map();
+  for (const b of beers) {
+    const k = [b.style, b.abv, b.ebc, b.ibu].join('|');
+    assert.ok(!seen.has(k), `${b.n} hat dieselben Werte wie ${seen.get(k)} – zu einem Eintrag 'A / B' zusammenlegen`);
+    seen.set(k, b.n);
+  }
+});

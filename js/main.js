@@ -13,7 +13,7 @@
  */
 (function init(){
   // --- Stil-Auswahl und Schuettung: Dropdowns fuellen, Malz hinzufuegen, Modus-Umschalter ---
-  Object.entries(STYLES).forEach(([k,s])=>$('style').add(new Option(s.n,k)));
+  fillStyleSelect($('style'));
   // Fuellt eine Auswahlliste gruppiert (optgroup). Eintraege ohne Gruppe landen unter 'Sonstige'.
   const fillGrouped=(sel,db,groups,text,cmp)=>{
     const addGroup=(label,ids)=>{
@@ -40,12 +40,19 @@
     }
     applyMode(); render();
   });
-  // Skaliert im freien Modus alle Malzmengen so, dass die Stammwuerze in der Mitte des Stilbereichs liegt.
+  // Skaliert im freien Modus die Malzmengen auf die Ziel-Stammwürze. Feste Zusatzextrakte bleiben unveraendert
+  // und werden deshalb vor dem Faktor vom Ziel-Extrakt abgezogen.
   $('scaleBtn').onclick=()=>{
-    const s=STYLES[state.style], vol=kettleVol();
-    const now=calc(), target=s.og[2];
-    const f=extractKg(vol,target)/extractKg(vol,now.og);
-    if(isFinite(f)&&f>0){ state.grist.forEach(g=>{ g.kg=Math.round((+g.kg||0)*f*100)/100; }); }
+    const s=STYLES[state.style], vol=Math.max(0.1,kettleVol()), now=calc(), target=s.og[2];
+    const required=extractKg(vol,target)-addExtract().kg;
+    if(!(required>0)){
+      alert('Die Zusätze liefern bereits mindestens die Ziel-Stammwürze. Reduziere die Zusätze oder erhöhe den Zielwert; die Malzmengen wurden nicht verändert.');
+    } else if(!(now.maltExtractKg>0)){
+      alert('Zum Skalieren wird zuerst eine Malzmenge größer als 0 kg benötigt.');
+    } else {
+      const f=required/now.maltExtractKg;
+      if(Number.isFinite(f)&&f>0) state.grist.forEach(g=>{ g.kg=Math.round(clampNum(g.kg,0,MALT_KG_MAX,0)*f*100)/100; });
+    }
     render();
   };
 
@@ -73,9 +80,13 @@
   // --- Grundwerte des Rezepts: jede Aenderung rechnet alles neu ---
   $('style').onchange=e=>{
     if(!confirmReplace()){ e.target.value=state.style; return; }
-    setStyle(e.target.value); setOrigin(`Grundrezept „${STYLES[state.style].n}“`); markBaseline();
+    setStyle(e.target.value); setOrigin(`Stilstandard „${STYLES[state.style].n}“`); markBaseline();
   };
   ['og','vol','loss','eff','wpTemp'].forEach(id=>$(id).oninput=render);
+  $('og').onchange=()=>{ normalizeInput('og',0,OG_MAX,0); render(); };
+  $('vol').onchange=()=>{ normalizeInput('vol',0,1000,0); render(); };
+  $('loss').onchange=()=>{ normalizeInput('loss',0,50,0); render(); };
+  $('wpTemp').onchange=()=>{ normalizeInput('wpTemp',0,100,0); render(); };
   $('eff').onchange=e=>{ const v=+e.target.value; e.target.value=v>0?Math.min(100,v):((state.device&&state.device.eff)||75); render(); };
   // Schalter 'Pellets fuer alle Gaben': setzt die Form aller Pellet-/Dolden-Gaben (Cryo bleibt).
   $('pellet').onchange=()=>{ const f=$('pellet').checked?'pellet':'leaf'; state.hops.forEach(h=>{ if(h.form!=='cryo') h.form=f; }); render(); };
@@ -170,11 +181,10 @@
   initOffline();
   // Navigation (Tabs) einrichten, dann Startrezept laden und erstmals zeichnen.
   initNav();
-  initClone();
   initDevice();
   setStyle('helles');
   initStart();
-  setOrigin('Grundrezept „Helles Lager“ (Voreinstellung)');
+  setOrigin('Stilstandard „Helles Lager“ (Voreinstellung)');
   markBaseline();
   // Zuletzt bearbeitetes Rezept (Entwurf) wiederherstellen; ab hier wird jede Aenderung automatisch gemerkt.
   restoreDraft();

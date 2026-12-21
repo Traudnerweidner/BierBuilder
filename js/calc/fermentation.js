@@ -130,7 +130,7 @@ const drySachets=g=>Math.ceil(g/DRY_SACHET_G-1e-9);
 const bottleCount=(L,sz)=>Math.ceil(L/sz-1e-9);
 function fermCalc(){
   const fs=FSTYLE[state.style], yk=fs.y[Math.min(state.yeast,fs.y.length-1)], y=YEASTS[yk];
-  const og=+$('og').value, sg=plato2sg(og), L=+$('vol').value;
+  const og=calc().og, sg=plato2sg(og), L=batchVol();
   const base=y.ty==='lager'?1.0:0.6;
   const gl=Math.min(1.8,Math.max(base*0.8,base*og/12));
   const cells=cellsNeeded(pitchRate(y),L,og);

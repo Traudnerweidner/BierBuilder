@@ -15,7 +15,7 @@ const ENTRY = { id: 'stest1', date: '2026-12-01', name: 'Testsud', style: 'Pils'
 
 test('a new brew takes the plan values and the recipe from the current recipe', () => {
   const app = full();
-  app.ev(`startTemplate('pils',null); $('rName').value='Pils Dezember'; state.brewDate='2026-12-20';`);
+  app.ev(`startWithStyle('pils'); $('rName').value='Pils Dezember'; state.brewDate='2026-12-20';`);
   const id = app.ev('createLogEntry()');
   const e = log(app)[0];
   assert.equal(e.id, id);
@@ -113,9 +113,9 @@ test('apply measured efficiency to the recipe and evaporation to the device', ()
 
 test('load the recipe of a brew, delete a brew (with confirmation)', () => {
   const app = full();
-  app.ev(`startTemplate('weizen',null); $('rName').value='Weizen 1';`);
+  app.ev(`startWithStyle('weizen'); $('rName').value='Weizen 1';`);
   const id = app.ev('createLogEntry()');
-  app.ev(`startTemplate('stout',null); markBaseline();`);
+  app.ev(`startWithStyle('stout'); markBaseline();`);
   app.ev(`logOpen='${id}'; renderLog();`);
   app.el('lgLoad').onclick();
   assert.equal(app.ev('state.style'), 'weizen');

@@ -10,7 +10,7 @@
  */
 function renderAdds(){
   const tb=$('adds'); if(!tb) return;
-  const V=Math.max(0.1,kettleVol()||0), L=Math.max(0.1,+$('vol').value||0), og=+$('og').value;
+  const V=Math.max(0.1,kettleVol()), L=Math.max(0.1,batchVol()), og=calc().og;
   const Etot=extractKg(V,og), ad=addExtract(), f=fermCalc();
   tb.innerHTML='';
   state.adds.forEach((a,i)=>{
@@ -30,7 +30,7 @@ function renderAdds(){
     tr.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{
       const k=el.dataset.f;
       if(k==='when') a.when=ADD_WHEN[el.value]?el.value:'boil';
-      else a[k]=Math.max(0,+el.value||0);
+      else a[k]=clampNum(el.value,0,k==='g'?ADJUNCT_G_MAX:600,0);
       render();
     });
     onPress(tr.querySelector('button'),()=>undoable(`${d.n} gelöscht`,()=>{ state.adds.splice(i,1); render(); }));
@@ -52,7 +52,7 @@ function initAdds(){
   });
   sel.onchange=()=>{
     const d=ADJUNCTS[sel.value]; if(!d) return;
-    const L=+$('vol').value||20, g=Math.round(((d.dose[0]+d.dose[1])/2)*L*10)/10;
+    const L=batchVol()||20, g=Math.round(((d.dose[0]+d.dose[1])/2)*L*10)/10;
     state.adds.push({id:sel.value,g,when:d.when,t:d.t}); sel.value=''; render();
   };
 }

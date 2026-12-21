@@ -16,11 +16,12 @@ function writeStore(st){
   try{ localStorage.setItem(STORE,JSON.stringify(st)); return true; }
   catch(e){ alert('Speichern nicht möglich (Browser-Speicher voll oder gesperrt). Rezept als JSON exportieren.'); return false; }
 }
-/** Erstellt eine Kopie des kompletten Rezeptzustands (Eingabefelder und state) zum Speichern/Exportieren. */
+/** Erstellt eine Kopie des kompletten Rezeptzustands (Eingabefelder und state) zum Speichern/Exportieren.
+ *  Zentrale Zahlen werden begrenzt; im Stil-Modus bleibt og der eingestellte Zielwert. */
 function snapshot(){
-  return JSON.parse(JSON.stringify({style:state.style,og:+$('og').value,vol:+$('vol').value,loss:+$('loss').value,eff:+$('eff').value,
+  return JSON.parse(JSON.stringify({style:state.style,og:safeOg(),vol:batchVol(),loss:lossVol(),eff:safeEff(),
     grist:state.grist,hops:state.hops,adds:state.adds||[],water:state.water,yeast:state.yeast,fTemp:state.fTemp,fCo2:state.fCo2,lagerDays:state.lagerDays,mash:state.mash,ibuTarget:state.ibuTarget,boil:state.boil,
-    wpTemp:+$('wpTemp').value,pellet:$('pellet').checked,noChill:!!state.noChill,brewDate:state.brewDate||null,free:state.free,device:state.device}));
+    wpTemp:safeWpTemp(),pellet:$('pellet').checked,noChill:!!state.noChill,brewDate:state.brewDate||null,free:state.free,device:state.device}));
 }
 /**
  * Prueft einen Snapshot (aus localStorage oder JSON-Import) und liefert eine bereinigte Kopie.
@@ -69,7 +70,7 @@ function sanitizeSnapshot(s){
     wpTemp:num(s.wpTemp,0,100),pellet:typeof s.pellet==='boolean'?s.pellet:undefined,noChill:s.noChill===true,free:s.free===true,
     brewDate:typeof s.brewDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s.brewDate)?s.brewDate:null,
     device:sanitizeDevice(s.device),
-    name:typeof s.name==='string'?s.name.slice(0,100):undefined};
+    name:typeof s.name==='string'?s.name:undefined};
 }
 /**
  * Stellt ein gespeichertes Rezept wieder her. Der Snapshot wird zuerst geprueft (wirft bei ungueltigen Daten,

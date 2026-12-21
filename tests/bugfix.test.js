@@ -156,7 +156,7 @@ test('Empfohlen range uses the same style range as the Stil-Check', () => {
 
 test('draft: the current recipe survives a reload, broken drafts are ignored', () => {
   const app = full();
-  app.ev(`startTemplate('pils',null)`);
+  app.ev(`startWithStyle('pils')`);
   app.set('rName', 'Mein Sud'); app.el('rName').oninput();
   app.ev('state.hops[1].g+=3; render();');
   const draft = app.store.get('bierapp-entwurf');
@@ -166,7 +166,7 @@ test('draft: the current recipe survives a reload, broken drafts are ignored', (
   assert.equal(app2.ev('restoreDraft()'), true);
   assert.equal(app2.ev('state.style'), 'pils');
   assert.equal(app2.el('rName').value, 'Mein Sud');
-  assert.match(app2.el('originInfo').textContent, /Grundrezept „Pils/);
+  assert.match(app2.el('originInfo').textContent, /Stilstandard „Pils/);
   assert.deepEqual(app2.json('state.hops.map(h=>h.g)'), app.json('state.hops.map(h=>h.g)'));
   assert.equal(app2.ev('recipeChanged()'), true, 'unsaved changes are still detected');
   const app3 = full();
@@ -257,7 +257,7 @@ test('starting a new recipe clears the undo history; saving keeps it', () => {
   app.ev(`undoable('x',()=>{ state.hops.splice(1,1); render(); })`);
   app.set('rName', 'Test'); app.el('rSave').onclick();
   assert.equal(app.ev('state.undo.length'), 1, 'save keeps undo');
-  app.ev(`startTemplate('ipa',null)`);
+  app.ev(`startWithStyle('ipa')`);
   assert.equal(app.ev('state.undo.length'), 0);
   assert.equal(app.ev('undo()'), false);
   assert.equal(app.ev('state.style'), 'ipa');

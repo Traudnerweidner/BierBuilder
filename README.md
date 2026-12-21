@@ -18,7 +18,7 @@ Import-Felder wie JSON-Dateien laden (Format wird erkannt). Unbekannte Malze, Ho
 2. `index.html` per Doppelklick im Browser öffnen (Chrome, Firefox, Edge, Safari).
    Mit Offline-Modus und denselben Sicherheits-Headern wie beim Hoster: `npm start` und
    http://localhost:8000 öffnen (siehe „Lokal testen“).
-3. Im Tab **Start** das Braugerät wählen und das Rezept beginnen – nach Vorlage, selbst gestaltet oder aus einem gespeicherten Rezept. Danach führen die Tabs der Reihe nach durch alles Weitere.
+3. Im Tab **Start** das Braugerät wählen und das Rezept beginnen – selbst gestaltet, mit den Standardwerten eines Stils oder aus einem gespeicherten Rezept. Danach führen die Tabs der Reihe nach durch alles Weitere.
 
 ## Braugeräte
 
@@ -64,8 +64,8 @@ Einleitung, jeder Abschnitt und jeder Hilfsrechner hat eine Ein-Satz-Beschreibun
 
 | Tab | Inhalt |
 |---|---|
-| **1 Start** | Schritt 1: Braugerät (Profile, eigene Geräte). Schritt 2: **ein Fenster „Rezept beginnen“** mit Umschalter zwischen zwei Wegen – **Nach Vorlage** (Bierstil wählen oder ein Vorbild-Bier aus der Liste, dann setzt sich der Stil automatisch; danach *fertige Vorlage übernehmen* oder *auf Zielwerte anpassen* – Alkohol, Farbe, Bittere, mit Erklärung) und **Selbst gestalten** (komplett leeres Rezept ohne Stilvorgabe: keine Malze, kein Hopfen, kein Stil-Check; wahlweise kg-Modus). Am Ende des Fensters: **gespeichertes Rezept laden oder Datei importieren**. Hat sich das aktuelle Rezept geändert, fragt das Tool vor dem Ersetzen nach. |
-| **2 Rezept** | Zeigt, womit gestartet wurde. Bierstil (mit Brauhinweis bei Sauer-/Starkbieren), Stammwürze, Ausschlagmenge, Sudhausausbeute. Schüttung im Stil-Modus (Anteile in %) oder frei (kg), Farbe (EBC/SRM), Alkohol, Stil-Check. Hopfenplan mit IBU nach Tinseth: einstellbare Kochzeit, Vorderwürze, Kochen, Whirlpool, Dry Hop, pro Gabe als Pellets/Dolden/Cryo, No-Chill-Option, Vorschlag für die Bittergabe (Hinweis, wenn die IBU vom Ziel abweichen; Mengen ändern sich nur auf Klick), BU:GU. **Hopfenaroma (Schätzung)**: Hopfenöl-Index, Aromaprofil und Vergleichstabelle mit typischen Stilen. **Hefe** (Trocken- und Flüssighefen, Kveik, Saison, belgisch, Sauerbier, Brett) mit Vergärungsgrad, Temperaturbereich und Dosierung. **Zucker, Frucht & Gewürze** (in Stammwürze, Farbe und Vergärung eingerechnet). |
+| **1 Start** | Braugerät (Profile, eigene Geräte). **Rezept beginnen:** **zwei sichtbar gleichwertige Wege** – **Selbst gestalten** (komplett leeres Rezept ohne Stilvorgabe: keine Malze, kein Hopfen, kein Stil-Check; wahlweise kg-Modus) und **Mit Stilwerten starten** (gruppierte Stil-Auswahl; nur die veränderbaren Standardwerte des gewählten Stils, keine Rezeptvarianten oder Zielwert-Generierung). Am Ende des Fensters: **gespeichertes Rezept laden oder Datei importieren**. Hat sich das aktuelle Rezept geändert, fragt das Tool vor dem Ersetzen nach. |
+| **2 Rezept** | Zeigt, womit gestartet wurde. Bierstil (in denselben fachlichen Gruppen wie im Start, mit Brauhinweis bei Sauer-/Starkbieren), Stammwürze, Ausschlagmenge, Sudhausausbeute. Schüttung im Stil-Modus (Anteile in %) oder frei (kg), Farbe (EBC/SRM), Alkohol, Stil-Check. Hopfenplan mit IBU nach Tinseth: einstellbare Kochzeit, Vorderwürze, Kochen, Whirlpool, Dry Hop, pro Gabe als Pellets/Dolden/Cryo, No-Chill-Option, Vorschlag für die Bittergabe (Hinweis, wenn die IBU vom Ziel abweichen; Mengen ändern sich nur auf Klick), BU:GU. **Hopfenaroma (Schätzung)**: Hopfenöl-Index, Aromaprofil und Vergleichstabelle mit typischen Stilen. **Hefe** (Trocken- und Flüssighefen, Kveik, Saison, belgisch, Sauerbier, Brett) mit Vergärungsgrad, Temperaturbereich und Dosierung. **Zucker, Frucht & Gewürze** (in Stammwürze, Farbe und Vergärung eingerechnet). |
 | **3 Wasser** | Ausgangswasser mit Profilen (Nürnberg Zentral/Nord/Süd/Ost nach N-ERGIE-Analyse 2026, Adelsdorf, München, Pilsen, Dortmund, Wien, Burton, London, Dublin, Edinburgh, Osmose) und eigenen gespeicherten Profilen, Osmose-Anteil, Brausalze (inkl. Magnesiumchlorid, Kalk, Kalkhydrat), Säure wählbar (Milchsäure 80 %, Phosphorsäure 10/75/85 %) bzw. Sauermalz, berechneter Maische-pH und automatische Wasser-Empfehlung zum Stil. |
 | **4 Maischen & Gärung** | Rasten (anpassbar), Einmaischtemperatur, Gärtemperatur zur gewählten Hefe, Gärplan Tag für Tag mit Datum ab dem Brautag und **Kalender-Export (.ics)**, Lagerzeit, Karbonisierung (Zucker für Flaschen, Fassdruck). |
 | **5 Brautag** | Kompletter Ablauf mit Diagrammen (Temperaturkurve, Hopfengaben, Gärplan), Zusätze und Aroma-Schätzung, Export als PDF über den Druckdialog. **Brautag-Modus**: Vollbild für den Kessel, Schritt für Schritt (Wasser, Einmaischen, jede Rast, Läutern, Kochen, Whirlpool, Anstellen) mit großem Timer; jede Hopfen- und Zusatzgabe meldet sich zur richtigen Minute mit Ton, Vibration und Hinweis. Der Bildschirm bleibt an (Wake Lock), Schritt und Timer überstehen das Neuladen der Seite. |
@@ -80,7 +80,7 @@ Bewertungen zusätzlich mit Zeichen (✓ ⚠ ✗), breite Tabellen auf dem Handy
 **Enthaltene Bierstile (31):** Helles Lager, Pils, Dortmunder Export, Fränkisches Kellerbier, Fränkisches Landbier,
 Wiener Lager, Märzen / Festbier, Nürnberger Rotbier, Münchner Dunkel, Schwarzbier, Rauchbier, Bock, Doppelbock,
 Hefeweizen, Dunkles Weizen, Kölsch, Altbier, Berliner Weisse, Gose, Witbier, Saison, Tripel, Irish Red Ale, Brown
-Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NEIPA. Dazu 44 kommerzielle Biere als Vorlage zum Nachbrauen.
+Ale, Porter, Dry Stout, Barley Wine, American Pale Ale, West Coast IPA, NEPA, NEIPA. Die separat gepflegte Datei `data/beers.js` enthält außerdem 44 kommerzielle Biere in 39 Einträgen; Biere mit gleichem Rezept stehen zusammen. Diese Daten werden aktuell nicht im Start angezeigt.
 
 ## Daten und Speicherung
 
@@ -172,7 +172,7 @@ in `index.html`:
 | einen neuen Bierstil ergänzen | `data/styles.js`, `data/abv-ranges.js`, `data/hops.js` (HOPSTYLE), `data/water.js` (WSTYLE), `data/yeast.js` (FSTYLE), `data/mash.js`, `data/lager.js` |
 | die Tabs / Menüpunkte ändern | `index.html` (Kopfleiste und `<section class="panel">`), `js/ui/nav.js` |
 | ein neues Braugerät | `data/devices.js` (Eintrag in `DEVICES`) |
-| Biere für „Bier nachbrauen“ ergänzen | `data/beers.js` (Name, Stil, Alkohol, Farbe, Bittere) |
+| optionale Bierdaten pflegen (aktuell nicht im Start angezeigt) | `data/beers.js` (Name, Stil, Alkohol, Farbe, Bittere) |
 | ein neues Malz | `data/malts.js` (MALTS und Gruppe in MALT_GROUPS) und `data/water.js` (MALT_PH) – siehe Kurzanleitung unten |
 | eine Hopfensorte | `data/hops.js` (HOPS, Gruppe in HOP_GROUPS, Öl/Aroma in HOP_OIL; im Dropdown alphabetisch sortiert) |
 | Zucker, Frucht, Gewürze ergänzen | `data/adjuncts.js` (ADJUNCTS und Gruppe in ADJUNCT_GROUPS) |
@@ -191,15 +191,16 @@ in `index.html`:
 `data/styles.js`). Er hat eine leere Schüttung, keine Hopfengaben und neutrale Startwerte für Wasser, Rasten,
 Hefen (alle Hefen wählbar) und Reifung. Stilbereiche und Stil-Check entfallen; der Gärplan richtet sich nach der
 gewählten Hefe (untergärig → Lagerplan, Weizenhefe → Weizenplan, sonst Ale). Er ist auch im Tab „Rezept“ unter
-„Bierstil“ wählbar, erscheint aber nicht als Vorlage. Rezepte ohne Stil können mit leerer Schüttung gespeichert
-und importiert werden.
+„Bierstil“ wählbar, erscheint aber nicht in der Stil-Auswahl des Starts. Rezepte ohne Stil können mit leerer Schüttung
+gespeichert und importiert werden.
 
 ## Neuen Stil hinzufügen (Kurzanleitung)
 
-1. `data/styles.js`: Eintrag mit Name, Stammwürze `[min,max,Standard]`, Farbe, Schüttung, Rezeptvorlagen
+1. `data/styles.js`: Eintrag mit Name, Stammwürze `[min,max,Standard]`, Farbe und Standardschüttung
 2. `data/abv-ranges.js`, `data/hops.js`, `data/water.js`, `data/yeast.js`, `data/mash.js`, `data/lager.js`: je ein Eintrag mit demselben Schlüssel
-3. `npm test` ausführen – der Datentest meldet fehlende Einträge.
-4. Seite neu laden. Der Stil erscheint im Dropdown.
+3. `STYLE_GROUPS` in `data/styles.js`: den Stil einer fachlichen Gruppe zuordnen; ohne Zuordnung erscheint er unter „Weitere Stile“.
+4. `npm test` ausführen – die Datentests melden fehlende Einträge und prüfen die Gruppenabdeckung.
+5. Seite neu laden. Der Stil erscheint im gruppierten Dropdown.
 
 ## Neues Malz hinzufügen (Kurzanleitung)
 
@@ -255,7 +256,7 @@ oder direkt `node --test "tests/*.test.js"`.
 |---|---|
 | `format.test.js` | Plato ↔ SG, HTML-Escaping |
 | `recipe.test.js` | Schüttung, Stammwürze, Farbe, Stil-/Frei-Modus, Werte 0 |
-| `hops.test.js` | Tinseth-IBU, Whirlpool-Faktor, Pellets, Bittergabe der Vorlagen und Vorschlag |
+| `hops.test.js` | Tinseth-IBU, Whirlpool-Faktor, Pellets, Bittergabe und Ziel-IBU |
 | `water.test.js` | Ionen, Salze, Maische-pH, Wassermengen |
 | `fermentation.test.js` | Rest-CO₂, Priming-Zucker, Alkohol, Vergärungsgrad, Gärplan |
 | `storage.test.js` | Import-Prüfung, Dateiname, localStorage-Fehler |
@@ -270,9 +271,9 @@ oder direkt `node --test "tests/*.test.js"`.
 | `deploy.test.js` | Inhalt von `dist/`, CSP-Verträglichkeit (keine Inline-Skripte), `.htaccess`, Datenschutz nur deutscher Hoster, Rechtstexte aus lokaler Datei einsetzen |
 | `bugfix.test.js` | Regressionstests für behobene Fehler (Hefestarter, CO₂-Ziel, Tabellen-Knöpfe, Import-Grenzen, Verdampfung, Entwurf, Überschreiben, Auto-Bittergabe, Tennenmalz-Kochzeit, Gerät beim Import, Flaschengröße, Ausbeute ohne Schüttung …) |
 | `custom-device.test.js` | eigene Geräte anlegen/umbenennen/löschen/speichern, ohne Nachguss, Totraum, Zeiten, Import fremder Geräte, Escaping |
-| `clone-ui.test.js` | Weg A: Stil leer als Vorgabe, Bier-Auswahl nach Stil gruppiert, Vorbild-Bier setzt/sperrt den Stil, „Anderes Bier …“ mit eigenem Namen, Zielwerte mit/ohne Vorbild, Rückfrage nur bei geändertem Rezept |
-| `start.test.js` | Start-Fenster (zwei Wege + Laden/Import am Ende), Beschreibungen in allen Tabs/Abschnitten/Rechnern, Vorlage, leeres Rezept ohne Stil (Anzeige, Speichern, Gärplan nach Hefe), Rückfragen |
-| `model.test.js` | Farbformel (Morey mit °Lovibond), alle Stil-Vorlagen passen zum eigenen Stil, Bier nachbrauen (stilprägende Malze, Zielfarbe, Grenzen), Gärplan mit Flaschengärung |
+| `start.test.js` | Start-Fenster (zwei sichtbare Wege + Laden/Import am Ende), ausschließlich Standardschüttung statt Rezeptvarianten, Beschreibungen in allen Tabs/Abschnitten/Rechnern, leeres Rezept ohne Stil (Anzeige, Speichern, Gärplan nach Hefe), Rückfragen |
+| `style-groups.test.js` | fachliche Stilgruppen, vollständige und eindeutige Zuordnung, Start ohne „Eigenes Rezept“, separate Eigen- und Restgruppen |
+| `model.test.js` | Farbformel (Morey mit °Lovibond), Standardschüttungen und vorhandene Stil-Daten passen zum eigenen Stil, Gärplan mit Flaschengärung |
 | `features.test.js` | Zucker/Laktose/Gewürze (Stammwürze, Vergärung, Farbe), neue Stile, Flüssighefe, Vorderwürze/Hopfenform/No-Chill, Hopfenöl-Vergleich, Phosphorsäure/Salze/Wasserprofile, Kalender-Export, Zutatenlager, Rückgängig, Braukasten-Vorbelegung, Farbschema, Speichern der neuen Felder |
 | `beerxml.test.js` | BeerXML-Import (BeerSmith-Beispiel, Ersetzen unbekannter Zutaten, Hinweise), Export, Rundreise Export → Import, Escaping |
 | `serve.test.js` | lokaler Testserver: Header aus der `.htaccess`, Dateitypen, 404 für Entwicklerdateien und Pfad-Tricks, nur mit `--lan` im Heimnetz, Netzwerkadressen |

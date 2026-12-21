@@ -24,16 +24,40 @@
  *    gelten nur, wenn die MCU in lb * Lovibond / US-Gallone berechnet wird. Deshalb wird intern von kg und Liter
  *    umgerechnet; Ein- und Ausgabe der App bleiben metrisch (kg, Liter, EBC).
  *
- * Rueckgabe: {og, sg, totalKg, parts: [{g, kg, mcu}], mcu, srm, ebc}
+ * Rueckgabe: {og, targetOg, sg, totalKg, parts: [{g, kg, mcu}], mcu, srm, ebc, addKg,
+ *   maltExtractKg, efficiency, excessAddKg, ogSaturated, gristNormalized, addClamped}.
+ * targetOg ist im Stil-Modus der eingestellte Zielwert; og ist der tatsaechlich verwendete Wert.
  */
-/** Kochvolumen nach dem Kochen in L: Ausschlag + Verlust Kessel -> Gaerbehaelter (Rohwert der Eingabefelder). */
-const kettleVol=()=>+$('vol').value+(+$('loss').value);
+/** Zentrale, endliche Eingabe lesen. Leere und ungueltige Werte bekommen den angegebenen Fallback. */
+const inputNum=(id,fallback=0)=>{ const el=$(id); if(!el) return fallback; const n=+el.value; return el.value===''||!Number.isFinite(n)?fallback:n; };
+/** Zahl auf einen endlichen Bereich begrenzen. */
+const clampNum=(v,min,max,fallback=0)=>{ const n=+v; return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback; };
+/** Eingabefeld beim Verlassen auf einen gueltigen Bereich normalisieren. */
+function normalizeInput(id,min,max,fallback=0){ const el=$(id); if(!el) return fallback; const value=clampNum(inputNum(id,fallback),min,max,fallback); el.value=value; return value; }
+const OG_MAX=40, MALT_KG_MAX=200, ADJUNCT_G_MAX=100000;
+/** Ausschlag- und Verlustmenge sind nie negativ; die Importgrenzen dienen als obere Grenzen. */
+const batchVol=()=>clampNum(inputNum('vol',0),0,1000,0);
+const lossVol=()=>clampNum(inputNum('loss',0),0,50,0);
+const safeOg=()=>clampNum(inputNum('og',0),0,OG_MAX,0);
+const safeWpTemp=()=>clampNum(inputNum('wpTemp',0),0,100,0);
+const safeEff=()=>{ const fallback=(state.device&&state.device.eff)||75, n=inputNum('eff',fallback); return n>0?Math.min(100,n):fallback; };
+/** Kochvolumen nach dem Kochen in L: Ausschlag + Verlust Kessel -> Gaerbehaelter. */
+const kettleVol=()=>batchVol()+lossVol();
 /** Verdampfte Menge in L waehrend der Kochzeit (Minuten) mit der Verdampfungsrate des Geraets. */
 const evapL=boilMin=>state.device.evap*boilMin/60;
 /** Vorderwuerze vor dem Kochen in L: Kochvolumen + Verdampfung. */
 const preBoilVol=(V,boilMin)=>V+evapL(boilMin);
 /** Extrakt in kg fuer volL Liter Wuerze mit p Grad Plato: Volumen * SG * Plato / 100. */
 const extractKg=(volL,p)=>volL*plato2sg(p)*p/100;
+/** Umkehrung von extractKg mit fester Obergrenze; saturated zeigt an, dass Extrakt nicht voll abgebildet werden kann. */
+function platoForExtract(volL,extKg){
+  if(extKg===Infinity) return {og:OG_MAX,saturated:true};
+  if(!(extKg>0)||!Number.isFinite(extKg)) return {og:0,saturated:false};
+  let lo=0,hi=OG_MAX;
+  if(extractKg(volL,hi)<extKg) return {og:OG_MAX,saturated:true};
+  for(let i=0;i<50;i++){ const mid=(lo+hi)/2; if(extractKg(volL,mid)<extKg) lo=mid; else hi=mid; }
+  return {og:(lo+hi)/2,saturated:false};
+}
 /** Gravity Points: (SG - 1) * 1000, z. B. 1.048 -> 48. */
 const gravityPts=sg=>(sg-1)*1000;
 /** Mittlere Malzausbeute (0..1) einer Schuettung [{id, pct}]: Summe(Anteil * Ausbeute). */
@@ -49,35 +73,57 @@ const mcuOf=(kg,ebc,gal)=>U.kg2lb(kg)*U.srm2lov(U.ebc2srm(ebc))/gal;
 const moreySrm=mcu=>1.4922*Math.pow(mcu,0.6859);
 /**
  * Extrakt und Farbe der Zusaetze (state.adds, data/adjuncts.js). Zucker & Co. kommen ohne Sudhausausbeute
- * komplett in die Wuerze: Extrakt (kg) = Gramm / 1000 * ext / 100. Rueckgabe {kg, items:[{a, d, kg, ext}]}.
+ * komplett in die Wuerze: Extrakt (kg) = Gramm / 1000 * ext / 100. Rueckgabe {kg, items:[{a, d, kg, ext}], clamped}.
  */
 function addExtract(){
-  const items=(state.adds||[]).filter(a=>ADJUNCTS[a.id]).map(a=>{ const d=ADJUNCTS[a.id], kg=Math.max(0,+a.g||0)/1000; return {a,d,kg,ext:kg*d.ext/100}; });
-  return {kg:items.reduce((s,x)=>s+x.ext,0),items};
+  let clamped=false;
+  const items=(state.adds||[]).filter(a=>ADJUNCTS[a.id]).map(a=>{
+    const d=ADJUNCTS[a.id], raw=+a.g, grams=Number.isFinite(raw)?clampNum(raw,0,ADJUNCT_G_MAX,0):0;
+    if(!Number.isFinite(raw)||raw<0||raw>ADJUNCT_G_MAX) clamped=true;
+    const kg=grams/1000; return {a,d,kg,ext:kg*d.ext/100};
+  });
+  return {kg:items.reduce((s,x)=>s+x.ext,0),items,clamped};
 }
 function calc(){
-  const effIn=+$('eff').value, effDef=(state.device&&state.device.eff)||75;
-  const vol=Math.max(0.1,kettleVol()||0), eff=Math.min(100,effIn>0?effIn:effDef)/100;
+  const vol=Math.max(0.1,kettleVol()), eff=safeEff()/100;
   const ad=addExtract();
-  let og, totalKg;
+  let og=safeOg(), totalKg=0, avgY=0, maltExtractKg=0;
+  const targetOg=state.free?null:og;
+  let excessAddKg=0, ogSaturated=false, gristNormalized=false;
   if(state.free){
-    totalKg=Math.max(1e-6,state.grist.reduce((a,g)=>a+(+g.kg||0),0));
-    state.grist.forEach(g=>{ g.pct=(+g.kg||0)/totalKg*100; });
-    const avgY=avgYield(state.grist);
-    const extKg=totalKg*eff*avgY+ad.kg;
-    let lo=0,hi=40;
-    for(let i=0;i<50;i++){ const mid=(lo+hi)/2; if(extractKg(vol,mid)<extKg) lo=mid; else hi=mid; }
-    $('og').value=((lo+hi)/2).toFixed(2);
-    og=+$('og').value;
+    const kilograms=state.grist.map(g=>clampNum(g.kg,0,MALT_KG_MAX,0));
+    totalKg=Math.max(1e-6,kilograms.reduce((a,kg)=>a+kg,0));
+    state.grist.forEach((g,i)=>{ g.kg=kilograms[i]; g.pct=kilograms[i]/totalKg*100; });
+    avgY=avgYield(state.grist);
+    maltExtractKg=totalKg*eff*avgY;
+    const solved=platoForExtract(vol,maltExtractKg+ad.kg);
+    og=solved.og; ogSaturated=solved.saturated;
+    $('og').value=og.toFixed(2); og=+$('og').value;
   } else {
-    og=+$('og').value;
+    const targetExtract=extractKg(vol,og);
     if(state.grist.length){
-      const extKg=Math.max(0,extractKg(vol,og)-ad.kg);
+      state.grist.forEach(g=>{ g.pct=clampNum(g.pct,0,100,0); });
       const others=state.grist.slice(1).reduce((a,g)=>a+g.pct,0);
-      state.grist[0].pct=Math.max(0,100-others);
-      const avgY=avgYield(state.grist);
-      totalKg=avgY>0?extKg/(eff*avgY):0;
-    } else totalKg=0;
+      if(others>100){
+        // Ungueltige Summe nicht still stehen lassen: Anteile proportional normieren, damit kg und % zusammenpassen.
+        gristNormalized=true;
+        const factor=100/others;
+        state.grist.slice(1).forEach(g=>{ g.pct*=factor; });
+        state.grist[0].pct=0;
+      } else state.grist[0].pct=100-others;
+      avgY=avgYield(state.grist);
+    }
+    if(ad.kg>targetExtract){
+      // Die Ziel-Stammwürze ist mit nicht-negativer Malzmenge nicht mehr erreichbar.
+      // Zielfeld bleibt unveraendert; gerechnet wird mit dem tatsaechlichen Zusatzextrakt.
+      excessAddKg=ad.kg-targetExtract;
+      const solved=platoForExtract(vol,ad.kg);
+      og=solved.og; ogSaturated=solved.saturated; totalKg=0;
+    } else if(state.grist.length){
+      const maltExt=Math.max(0,targetExtract-ad.kg);
+      totalKg=avgY>0?maltExt/(eff*avgY):0;
+    }
+    maltExtractKg=totalKg*eff*avgY;
   }
   const sg=plato2sg(og);
   const gal=U.l2gal(vol);
@@ -85,13 +131,14 @@ function calc(){
   const addMcu=ad.items.reduce((a,x)=>a+(x.d.ebc>0?mcuOf(x.kg,x.d.ebc,gal):0),0);
   const mcu=Math.max(0,parts.reduce((a,p)=>a+p.mcu,0)+addMcu);
   const srm=moreySrm(mcu);
-  return {og,sg,totalKg,parts,mcu,srm,ebc:U.srm2ebc(srm),addKg:ad.kg,addMcu};
+  return {og,targetOg,sg,totalKg,parts,mcu,srm,ebc:U.srm2ebc(srm),addKg:ad.kg,addMcu,maltExtractKg,efficiency:eff,
+    excessAddKg,ogSaturated,gristNormalized,addClamped:ad.clamped};
 }
 /** Text zum Zeitpunkt eines Zusatzes, z. B. '10 min vor Kochende' oder 'Gärung ab Tag 5'. */
 const addWhenTxt=a=>a.when==='boil'?`${a.t} min vor Kochende`:(a.when==='bottle'?'beim Abfüllen':`Gärung/Reifung ab Tag ${a.t}`);
 /** Laedt die Standard-Zusaetze eines Stils (STYLES.adds: [ID, g pro Liter, Zeitpunkt, Zeit]) fuer die aktuelle Ausschlagmenge. */
 function loadAdds(key){
-  const L=+$('vol').value||0, s=STYLES[key];
+  const L=batchVol(), s=STYLES[key];
   state.adds=((s&&s.adds)||[]).filter(x=>ADJUNCTS[x[0]]).map(x=>({id:x[0],g:Math.round(x[1]*L*10)/10,when:x[2]||ADJUNCTS[x[0]].when,t:x[3]!=null?x[3]:ADJUNCTS[x[0]].t}));
 }
 /** Malze, die als Pilsner Malz zaehlen (viele DMS-Vorstufen). */

@@ -9,7 +9,7 @@ const DEFAULT_FILES = [
   'js/core/state.js', 'js/core/format.js', 'js/core/color.js', 'js/core/units.js',
   'js/data/malts.js', 'js/data/adjuncts.js', 'js/data/styles.js', 'js/data/abv-ranges.js', 'js/data/beers.js', 'js/data/hops.js',
   'js/data/water.js', 'js/data/yeast.js', 'js/data/lager.js', 'js/data/mash.js', 'js/data/devices.js',
-  'js/calc/recipe.js', 'js/calc/hops.js', 'js/calc/water.js', 'js/calc/mash.js', 'js/calc/fermentation.js', 'js/calc/clone.js', 'js/calc/tools.js',
+  'js/calc/recipe.js', 'js/calc/hops.js', 'js/calc/water.js', 'js/calc/mash.js', 'js/calc/fermentation.js', 'js/calc/tools.js',
   'js/report/charts.js', 'js/ui/style.js', 'js/ui/device.js', 'js/features/storage.js', 'js/features/brauzettel.js',
 ];
 

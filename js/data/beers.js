@@ -1,6 +1,6 @@
 // ============================================================
 // js/data/beers.js
-// Zweck:    Kleine Liste bekannter kommerzieller Biere als Ausgangspunkt fuer "Bier nachbrauen".
+// Zweck:    Optionale Daten bekannter kommerzieller Biere; aktuell keine Anzeige im Start.
 // WICHTIG:  Alle Werte sind NAEHERUNGEN (Alkohol meist laut Etikett, Farbe und Bittere grob geschaetzt).
 //           Sie sind nicht vom Hersteller bestaetigt. Bei Bedarf in den Feldern der App korrigieren.
 // ============================================================
@@ -12,17 +12,15 @@
  *   abv    Alkohol in % vol.
  *   ebc    Farbe in EBC (geschaetzt)
  *   ibu    Bittere in IBU (geschaetzt)
+ * Biere, deren Werte dasselbe (oder praktisch dasselbe) Rezept ergeben, stehen zusammen in einem Eintrag
+ * ('Bier A / Bier B'); tests/data.test.js prueft, dass keine zwei Eintraege dieselben Werte haben.
  */
 const BEERS=[
-  {n:'Augustiner Lagerbier Hell',style:'helles',abv:5.2,ebc:8,ibu:20},
+  {n:'Augustiner Lagerbier Hell / Spaten Münchner Hell',style:'helles',abv:5.2,ebc:8,ibu:20},
   {n:'Augustiner Edelstoff',style:'export',abv:5.6,ebc:9,ibu:22},
-  {n:'Spaten Münchner Hell',style:'helles',abv:5.2,ebc:8,ibu:20},
-  {n:'Paulaner Münchner Hell',style:'helles',abv:4.9,ebc:8,ibu:20},
-  {n:'Tegernseer Hell',style:'helles',abv:4.8,ebc:8,ibu:20},
-  {n:'Bitburger Premium Pils',style:'pils',abv:4.8,ebc:6,ibu:28},
+  {n:'Paulaner Münchner Hell / Tegernseer Hell',style:'helles',abv:4.9,ebc:8,ibu:20},
+  {n:'Bitburger Premium Pils / Krombacher Pils / Veltins Pilsener',style:'pils',abv:4.8,ebc:6,ibu:29},
   {n:'Jever Pilsener',style:'pils',abv:4.9,ebc:6,ibu:40},
-  {n:'Krombacher Pils',style:'pils',abv:4.8,ebc:6,ibu:28},
-  {n:'Veltins Pilsener',style:'pils',abv:4.8,ebc:6,ibu:30},
   {n:'Pilsner Urquell',style:'pils',abv:4.4,ebc:8,ibu:40},
   {n:'Weihenstephaner Hefeweissbier',style:'weizen',abv:5.4,ebc:12,ibu:14},
   {n:'Erdinger Weißbier',style:'weizen',abv:5.3,ebc:11,ibu:14},
@@ -36,8 +34,7 @@ const BEERS=[
   {n:'Spezial Rauchbier Märzen',style:'rauch',abv:4.7,ebc:30,ibu:22},
   {n:'Ayinger Celebrator',style:'doppelbock',abv:6.7,ebc:50,ibu:25},
   {n:'Hofbräu Maibock',style:'bock',abv:7.2,ebc:15,ibu:28},
-  {n:'Früh Kölsch',style:'kolsch',abv:4.8,ebc:7,ibu:22},
-  {n:'Gaffel Kölsch',style:'kolsch',abv:4.8,ebc:7,ibu:22},
+  {n:'Früh Kölsch / Gaffel Kölsch',style:'kolsch',abv:4.8,ebc:7,ibu:22},
   {n:'Uerige Alt',style:'alt',abv:4.7,ebc:30,ibu:45},
   {n:'Diebels Alt',style:'alt',abv:4.9,ebc:30,ibu:30},
   {n:'Brooklyn Lager',style:'wiener',abv:5.2,ebc:20,ibu:33},

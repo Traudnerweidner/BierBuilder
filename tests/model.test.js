@@ -33,59 +33,6 @@ test('every default grist and every template fits its own style', () => {
   }
 });
 
-const clone = (app, b) => ({ r: app.json(`buildClone(${JSON.stringify({ name: 'x', ...b })})`), grist: app.json('state.grist') });
-
-test('clone keeps the malts that define the style', () => {
-  const app = full();
-  let c = clone(app, { style: 'weizen', abv: 5.4, ebc: 4, ibu: 14 });
-  assert.ok(c.grist.some(g => g.id === 'weizen' && g.pct >= 50), 'Hefeweizen keeps wheat malt');
-  assert.match(c.r.notes.join(' '), /heller, als es mit den typischen Malzen/);
-  c = clone(app, { style: 'rauch', abv: 5.1, ebc: 10, ibu: 25 });
-  assert.ok(c.grist.some(g => g.id === 'rauch' && g.pct >= 30), 'Rauchbier keeps smoked malt');
-  c = clone(app, { style: 'dunkel', abv: 5.2, ebc: 20, ibu: 22 });
-  assert.equal(c.grist[0].id, 'muench', 'Dunkel keeps Münchner base');
-  c = clone(app, { style: 'schwarz', abv: 4.8, ebc: 55, ibu: 24 });
-  assert.ok(c.grist.find(g => g.id === 'carafa').pct >= 2, 'Schwarzbier keeps its Carafa minimum');
-});
-
-test('clone chooses fitting colour malts and respects style maxima', () => {
-  const app = full();
-  let c = clone(app, { style: 'bock', abv: 7.2, ebc: 15, ibu: 28 });
-  assert.ok(!c.grist.some(g => g.id === 'carafa'), 'pale Maibock is not coloured with Carafa');
-  assert.ok(c.grist.some(g => g.id === 'muench' && g.pct >= 30), 'Maibock keeps Münchner within style range');
-  assert.equal(c.r.base, 'Maibock (hell)');
-  c = clone(app, { style: 'bock', abv: 6.7, ebc: 50, ibu: 25 });
-  assert.ok(c.grist.find(g => g.id === 'carafa').pct <= 4 + 1e-9, 'Carafa stays within the bock maximum');
-  for (const g of c.grist) assert.ok(g.pct <= app.ev(`MALTS.${g.id}.max`) + 1e-9, g.id);
-});
-
-test('clone reaches the target colour for typical beers', () => {
-  const app = full();
-  const cases = [
-    { style: 'schwarz', abv: 4.8, ebc: 55, ibu: 24 },
-    { style: 'stout', abv: 7.5, ebc: 90, ibu: 50 },
-    { style: 'pale', abv: 5.6, ebc: 23, ibu: 38 },
-    { style: 'maerzen', abv: 6.0, ebc: 14, ibu: 20 },
-    { style: 'rauch', abv: 5.1, ebc: 10, ibu: 25 },
-    { style: 'bock', abv: 6.7, ebc: 50, ibu: 25 },
-  ];
-  for (const b of cases) {
-    const { r, grist } = clone(app, b);
-    const tol = Math.max(2, b.ebc * 0.08);
-    assert.ok(Math.abs(r.ebc - b.ebc) <= tol, `${b.style} ${b.ebc}: ${r.ebc.toFixed(1)}`);
-    assert.ok(grist.every((g, i) => i === 0 || g.pct >= 0.05), 'no 0 % leftovers');
-    assert.ok(Math.abs(grist.reduce((a, g) => a + g.pct, 0) - 100) < 0.2);
-  }
-});
-
-test('clone does not overwrite the style-check ranges of malts', () => {
-  const app = full();
-  clone(app, { style: 'schwarz', abv: 4.8, ebc: 55, ibu: 24 });
-  const carafa = app.json(`state.grist.find(g=>g.id==='carafa')`);
-  assert.equal(carafa.min, 2);
-  assert.equal(carafa.max, 5);
-});
-
 test('ale plans: warm bottle conditioning before cold maturation, ready time includes it', () => {
   const app = loadApp();
   app.loadStyle('pale');
