@@ -15,7 +15,9 @@ function reportHtml(){
   const ibu=totalIbu(), name=$('rName').value||s.n, ci=carbInfo();
   const dhs=state.hops.filter(h=>h.type==='dh'), plan=fermPlan(fermProfile(f.y),f.y,dhs), none=isNoStyle(state.style);
   const ph=brewdayPhases(m), phTot=ph.reduce((a,p)=>a+p.min,0);
-  const ms=mashSeries(m.rests), V=kettleVol(), pre=preBoilVol(V,m.boil);
+  // V wie in hopVols() auf mindestens 0,1 L begrenzt: bei leerer Ausschlagmenge waere kettleVol()=0 und
+  // tinsethIbu wuerde durch 0 teilen (Infinity -> NaN in den Diagrammen).
+  const ms=mashSeries(m.rests), V=Math.max(0.1,kettleVol()), pre=preBoilVol(V,m.boil);
   const tile=(l,v,sub)=>`<div class="tile"><small>${l}</small><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
   const sec=(n,t,c,b)=>`<div class="sec" style="--c:${c}"><h3>${n}. ${t}</h3>${b}</div>`;
   const salts=Object.entries(W.salts).filter(([,g])=>g>0).map(([k,g])=>`${SALTS[k].n}: <b>${g} g</b>`);

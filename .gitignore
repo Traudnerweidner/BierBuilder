@@ -4,5 +4,9 @@ dist/
 # npm-Pakete (das Projekt hat keine Abhaengigkeiten, falls doch welche installiert werden)
 node_modules/
 
+# Playwright-Artefakte (E2E-Tests, npm run test:e2e)
+test-results/
+playwright-report/
+
 # Persönliche Angaben für Impressum/Datenschutz (nur lokal, npm run dist setzt sie ein)
 rechtstexte.local.json
