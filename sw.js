@@ -6,9 +6,10 @@
 // Strategie: zuerst das Netz (Updates kommen sofort an), bei Fehler oder nach 4 s der Cache.
 // Neue Dateien in index.html muessen auch in FILES stehen (prueft tests/pwa.test.js).
 // ============================================================
-const CACHE='brau-tool-v5';
+const CACHE='brau-tool-v6';
 const FILES=[
   './','index.html','impressum.html','datenschutz.html','favicon.svg','icon-maskable.svg','manifest.webmanifest','css/style.css',
+  'css/fonts/SourceSerif4-Semibold.woff2',
   'js/core/state.js','js/core/format.js','js/core/color.js','js/core/units.js',
   'js/data/malts.js','js/data/adjuncts.js','js/data/styles.js','js/data/abv-ranges.js','js/data/beers.js','js/data/hops.js',
   'js/data/water.js','js/data/yeast.js','js/data/lager.js','js/data/mash.js','js/data/devices.js',
