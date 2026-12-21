@@ -81,9 +81,12 @@
 
     <div id="startStylePane" class="start-pane">
       <h4 class="start-sub">Mit Stilwerten starten</h4>
-      <p class="sect-desc">Lädt Schüttung, Hopfen, Hefe, Rasten und Wasser des Stils als veränderbaren Ausgangspunkt – keine feste Rezeptvorlage.</p>
+      <p class="sect-desc">Lädt Hefe, Rasten, Wasser und Zusätze des Stils. Schüttung und Hopfen kannst du getrennt dazuwählen – alles bleibt veränderbar.</p>
       <label>Bierstil</label><select id="startStyle"></select>
       <small id="startStyleInfo"></small>
+      <label class="dev-flag"><input id="startWithMalt" type="checkbox" checked> Malz/Schüttung aus dem Stil übernehmen</label>
+      <label class="dev-flag"><input id="startWithHops" type="checkbox" checked> Hopfen aus dem Stil übernehmen</label>
+      <small class="start-option-hint">Abgewählt bleibt der jeweilige Bereich leer. Zusätze und die übrigen Stilwerte werden trotzdem geladen.</small>
       <p><button id="startStyleGo" type="button">Stilwerte laden</button></p>
     </div>
   </div>

@@ -48,19 +48,20 @@ function applyMode(){
  * Wechselt den Bierstil und setzt alles auf dessen Standardwerte zurueck:
  * Standardstammwuerze, Schuettung, Zusaetze, Hopfenplan, Wasser-Empfehlung, Hefe, Lagerzeit, Maischerasten, Ziel-IBU, Kochzeit.
  * Im freien Modus bleibt die Gesamtmenge erhalten und wird nach dem Stil neu aufgeteilt.
+ * Nur der Start kann malt/hops auf false setzen; dann bleibt der jeweilige Bereich leer.
  */
-function setStyle(key){
+function setStyle(key,{malt=true,hops=true}={}){
   const prevTotal=state.free?sumKg():0;
   state.style=key; state.boil=null;
   const s=STYLES[key];
   $('style').value=key;
   $('og').value=s.og[2];
   $('ogRange').textContent=s.none?'':`(Stil: ${s.og[0]}–${s.og[1]} °P)`;
-  const needsDefault=state.free&&prevTotal<=0;
+  const needsDefault=state.free&&prevTotal<=0&&malt;
   // Bei einem leeren Freirezept gibt es keine Gesamtmenge zu erhalten. Dann die Stil-Standardmenge
   // inklusive Zusätze berechnen und anschließend in den freien Modus uebernehmen.
   if(needsDefault) state.free=false;
-  loadGrist(s.grist);
+  if(malt) loadGrist(s.grist); else state.grist=[];
   if(needsDefault){
     loadAdds(key);
     const r=calc();
@@ -71,7 +72,7 @@ function setStyle(key){
     loadAdds(key);
     calc();
   }
-  loadHops(key);
+  if(hops) loadHops(key); else state.hops=[];
   waterAuto();
   state.yeast=0; state.fTemp=null; state.fStyle=null; state.lagerDays=null; state.mash=null; state.ibuTarget=null;
   render();

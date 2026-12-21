@@ -64,14 +64,61 @@ test('style start loads only the standard grist, never a recipe variant', () => 
   const app = loadApp({ full: true });
   app.set('startStyle', 'helles'); app.ev('renderStartStyleInfo()');
   assert.match(app.el('startStyleInfo').textContent, /Helles Lager: Stammwürze 11–13 °P/);
+  assert.equal(app.el('startWithMalt').checked, true, 'malt is included by default');
+  assert.equal(app.el('startWithHops').checked, true, 'hops are included by default');
   app.set('startStyle', 'pils'); app.el('startStyleGo').onclick();
   assert.equal(app.ev('state.style'), 'pils');
+  assert.ok(app.ev('state.hops.length') > 0, 'default start includes the style hops');
   assert.deepEqual(app.json('state.grist.map(g=>[g.id,g.pct])'), app.json('STYLES.pils.grist.map(g=>[g[0],g[1]])'));
   assert.ok(app.json('STYLES.pils.recipes.length') > 0, 'test style has variants that must not be loaded');
   assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'rezept');
   assert.match(app.el('originInfo').textContent, /Stilstandard „Pils/);
   app.ev(`startWithStyle('stout')`);
   assert.deepEqual(app.json('state.grist.map(g=>[g.id,g.pct])'), app.json('STYLES.stout.grist.map(g=>[g[0],g[1]])'));
+});
+
+test('style start includes malt and hops independently', () => {
+  const cases = [
+    { malt: true, hops: true, suffix: '' },
+    { malt: false, hops: true, suffix: ' (ohne Malz)' },
+    { malt: true, hops: false, suffix: ' (ohne Hopfen)' },
+    { malt: false, hops: false, suffix: ' (ohne Malz und Hopfen)' },
+  ];
+  for (const c of cases) {
+    const app = loadApp({ full: true });
+    app.set('startStyle', 'pils');
+    app.el('startWithMalt').checked = c.malt;
+    app.el('startWithHops').checked = c.hops;
+    app.el('startStyleGo').onclick();
+    assert.equal(app.ev('state.grist.length>0'), c.malt, `malt=${c.malt}`);
+    assert.equal(app.ev('state.hops.length>0'), c.hops, `hops=${c.hops}`);
+    assert.equal(app.ev('state.style'), 'pils');
+    assert.equal(app.el('originInfo').textContent, `Gestartet mit: Stilstandard „Pils“${c.suffix}.`);
+  }
+});
+
+test('omitting malt and hops keeps other style values and recalculates water and draft', () => {
+  const app = loadApp({ full: true });
+  app.set('startStyle', 'gose');
+  app.el('startWithMalt').checked = false;
+  app.el('startWithHops').checked = false;
+  app.ev('state.draftOn=true');
+  app.el('startStyleGo').onclick();
+  assert.equal(app.ev('state.grist.length'), 0);
+  assert.equal(app.ev('state.hops.length'), 0);
+  assert.equal(app.ev('state.adds.length'), app.json('STYLES.gose.adds.length'));
+  assert.equal(app.ev('state.yeast'), 0);
+  assert.equal(app.ev('state.mash'), null);
+  assert.equal(app.ev('state.water.ph'), app.json('WSTYLE.gose.ph'));
+  assert.equal(app.json('waterCalc().kg'), 0);
+  assert.deepEqual(app.json('waterCalc().vol'), app.json('waterVols(0)'));
+  const draft = JSON.parse(app.store.get('bierapp-entwurf'));
+  assert.equal(draft.grist.length, 0);
+  assert.equal(draft.hops.length, 0);
+  assert.equal(draft.adds.length, app.json('STYLES.gose.adds.length'));
+  for (const id of ['summary', 'wOut', 'mashOut', 'shopOut']) {
+    assert.doesNotMatch(app.el(id).innerHTML, /NaN|Infinity|undefined/, id);
+  }
 });
 
 test('Selbst gestalten: completely empty recipe without style, everything still renders', () => {

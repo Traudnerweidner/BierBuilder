@@ -2,7 +2,7 @@
 // js/ui/start.js
 // Zweck:    Tab "Start", Schritt 2 "Rezept beginnen": zwei sichtbare Wege
 //             - Selbst gestalten: komplett leeres Rezept ohne Stilvorgabe
-//             - Mit Stilwerten starten: nur die veraenderbaren Standardwerte des gewaehlten Stils
+//             - Mit Stilwerten starten: Standardwerte, Malz und Hopfen optional getrennt
 //           und am Ende "gespeichertes Rezept laden / Datei importieren". Ausserdem: Rueckfrage bei geaendertem
 //           Rezept und Anzeige "Gestartet mit ..." im Tab Rezept.
 // Benoetigt: ui/style.js (setStyle, loadGrist, applyMode), calc/*, features/storage.js, ui/nav.js (showTab)
@@ -29,14 +29,15 @@ function setOrigin(txt){ state.origin=txt||''; const e=$('originInfo'); if(e) e.
 /** Gemeinsamer Abschluss aller Startwege: Herkunft anzeigen, Zustand merken, in den Tab Rezept wechseln. */
 function finishStart(origin){ setOrigin(origin); markBaseline(); showTab('rezept'); }
 
-/** Laedt ausschliesslich die veraenderbaren Standardwerte eines Stils, keine Rezeptvariante. */
-function startWithStyle(key){
+/** Laedt Stil-Standardwerte ohne Rezeptvarianten; malt/hops koennen getrennt leer bleiben. */
+function startWithStyle(key,{malt=true,hops=true}={}){
   const s=STYLES[key];
   if(!s||s.none) return false;
   if(!confirmReplace()) return false;
   state.free=false; applyMode();
-  setStyle(key);
-  finishStart(`Stilstandard „${s.n}“`);
+  setStyle(key,{malt,hops});
+  const omitted=[!malt?'Malz':null,!hops?'Hopfen':null].filter(Boolean);
+  finishStart(`Stilstandard „${s.n}“${omitted.length?` (ohne ${omitted.join(' und ')})`:''}`);
   return true;
 }
 /**
@@ -104,7 +105,11 @@ function importRecipeFile(input){
 function initStart(){
   fillStyleSelect($('startStyle'),{empty:true,includeOwn:false});
   $('startStyle').onchange=renderStartStyleInfo;
-  $('startStyleGo').onclick=()=>startWithStyle($('startStyle').value);
+  $('startWithMalt').checked=true;
+  $('startWithHops').checked=true;
+  $('startStyleGo').onclick=()=>startWithStyle($('startStyle').value,{
+    malt:$('startWithMalt').checked,hops:$('startWithHops').checked,
+  });
   $('ownGo').onclick=()=>startOwn($('ownFree').checked);
   $('startLoad').onclick=()=>loadSavedRecipe($('startList').value);
   $('startImport').onchange=e=>importRecipeFile(e.target);

@@ -167,6 +167,7 @@ details>.sect-desc{margin-top:.3rem}
 .start-saved{margin-top:1.4rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .start-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;margin-top:.8rem}
 #startStyleInfo{display:block;min-height:1.2rem;margin:.35rem 0 .7rem}
+.start-option-hint{display:block;margin:.35rem 0 .7rem}
 .start-sub{margin:.4rem 0 .2rem;font-size:1.02rem}
 
 /* ---------- Braugeraet ---------- */
