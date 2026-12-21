@@ -51,11 +51,14 @@ function svgMash(rests){
  */
 function svgBars(items,o={}){
   if(!items.length) return '';
-  const W=o.W||560, labelW=o.labelW||220, rowH=24, H=items.length*rowH+8, max=Math.max(...items.map(i=>i.v),1e-9);
+  const W=o.W||560, labelW=o.labelW||220, rowH=24, H=items.length*rowH+8;
+  // Nur endliche Werte ins SVG schreiben: Infinity/NaN (z. B. bei leerer Ausschlagmenge) wuerden
+  // als width="NaN" landen und die Browser-Konsole mit SVG-Fehlern fuellen.
+  const val=it=>Number.isFinite(it.v)?it.v:0, max=Math.max(...items.map(val),1e-9);
   let s=svgOpen(W,H);
   items.forEach((it,i)=>{
-    const y=4+i*rowH, w=Math.max(1,(W-labelW-80)*it.v/max);
-    s+=`<text x="${labelW-8}" y="${y+14}" text-anchor="end" fill="${PAL.text}">${esc(it.l)}</text><rect x="${labelW}" y="${y+2}" width="${w}" height="16" rx="3" fill="${it.c||o.color||PAL.edge}"/><text x="${labelW+w+6}" y="${y+14}" fill="${PAL.text}">${esc(it.t!=null?it.t:it.v.toFixed(1))}</text>`;
+    const y=4+i*rowH, v=val(it), w=Math.max(1,(W-labelW-80)*v/max);
+    s+=`<text x="${labelW-8}" y="${y+14}" text-anchor="end" fill="${PAL.text}">${esc(it.l)}</text><rect x="${labelW}" y="${y+2}" width="${w}" height="16" rx="3" fill="${it.c||o.color||PAL.edge}"/><text x="${labelW+w+6}" y="${y+14}" fill="${PAL.text}">${esc(it.t!=null?it.t:v.toFixed(1))}</text>`;
   });
   return s+'</svg>';
 }
@@ -131,7 +134,7 @@ function svgFerm(plan){
 function svgGrist(r){
   const W=560,H=44; let s=svgOpen(W,H), xx=0;
   r.parts.forEach(p=>{
-    const w=W*p.g.pct/100; if(w<=0) return;
+    const w=W*p.g.pct/100; if(!(w>0)) return; // auch NaN abfangen (NaN<=0 waere false)
     const col=ebcColor(MALTS[p.g.id].ebc), dark=MALTS[p.g.id].ebc>60;
     s+=`<rect x="${xx}" y="4" width="${w}" height="36" fill="${col}" stroke="${PAL.edge}" stroke-width=".7"/>`;
     if(w>38) s+=`<text x="${xx+w/2}" y="27" text-anchor="middle" font-weight="600" fill="${dark?'#fff':PAL.text}">${p.g.pct.toFixed(0)}%</text>`;

@@ -324,3 +324,18 @@ test('measured efficiency with an empty grist shows a hint instead of NaN', () =
   assert.doesNotMatch(app.el('meOut').innerHTML, /NaN|Infinity/);
   assert.match(app.el('meOut').innerHTML, /Schüttung/);
 });
+
+test('empty batch volume with zero loss gives no NaN/Infinity in the brew day report', () => {
+  const app = full();
+  app.loadStyle('helles');
+  app.set('vol', ''); app.set('loss', '0');
+  const html = app.ev('reportHtml()');
+  assert.doesNotMatch(html, /NaN|Infinity/, 'report must not contain NaN or Infinity');
+});
+
+test('svgBars never writes NaN or Infinity into SVG attributes', () => {
+  const app = full();
+  const svg = app.ev('svgBars([{l:"a",v:Infinity,t:"x"},{l:"b",v:NaN},{l:"c",v:5,t:"5.0"}])');
+  assert.doesNotMatch(svg, /NaN|Infinity/);
+  assert.match(svg, /<rect/);
+});
