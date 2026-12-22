@@ -5,7 +5,7 @@
 //             - Mit Stilwerten starten: Standardwerte, Malz und Hopfen optional getrennt
 //           und am Ende "gespeichertes Rezept laden / Datei importieren". Ausserdem: Rueckfrage bei geaendertem
 //           Rezept und Anzeige "Gestartet mit ..." im Tab Rezept.
-// Benoetigt: ui/style.js (setStyle, loadGrist, applyMode), calc/*, features/storage.js, ui/nav.js (showTab)
+// Benoetigt: ui/style.js (setStyle, loadGrist), calc/*, features/storage.js, ui/nav.js (showTab)
 // ============================================================
 /**
  * Merkt den aktuellen Rezeptzustand als "unveraendert" (nach Start, Laden, Speichern).
@@ -34,7 +34,7 @@ function startWithStyle(key,{malt=true,hops=true}={}){
   const s=STYLES[key];
   if(!s||s.none) return false;
   if(!confirmReplace()) return false;
-  state.free=false; applyMode();
+  state.grist=[]; state.free=true;
   setStyle(key,{malt,hops});
   const omitted=[!malt?'Malz':null,!hops?'Hopfen':null].filter(Boolean);
   finishStart(`Stilstandard „${s.n}“${omitted.length?` (ohne ${omitted.join(' und ')})`:''}`);
@@ -42,14 +42,12 @@ function startWithStyle(key,{malt=true,hops=true}={}){
 }
 /**
  * Selbst gestalten: komplett leeres Rezept ohne Stilvorgabe (NO_STYLE) - keine Malze, keine Hopfengaben.
- * Hefe, Rasten, Wasser und Gaerplan bekommen neutrale Startwerte. free = true: Malzmengen in kg.
+ * Hefe, Rasten, Wasser und Gaerplan bekommen neutrale Startwerte. Malzmengen werden in kg bearbeitet.
  */
-function startOwn(free){
+function startOwn(){
   if(!confirmReplace()) return;
-  state.free=false; applyMode();
-  setStyle(NO_STYLE);
+  setStyle(NO_STYLE,{malt:false,hops:false});
   state.grist=[]; state.hops=[]; state.ibuTarget=null;
-  if(free){ state.free=true; applyMode(); }
   calc(); waterAuto(); render();
   finishStart('leerem Rezept (selbst gestaltet)');
 }
@@ -110,7 +108,7 @@ function initStart(){
   $('startStyleGo').onclick=()=>startWithStyle($('startStyle').value,{
     malt:$('startWithMalt').checked,hops:$('startWithHops').checked,
   });
-  $('ownGo').onclick=()=>startOwn($('ownFree').checked);
+  $('ownGo').onclick=()=>startOwn();
   $('startLoad').onclick=()=>loadSavedRecipe($('startList').value);
   $('startImport').onchange=e=>importRecipeFile(e.target);
   $('startStyle').value='';

@@ -5,19 +5,16 @@ const { loadApp } = require('./helpers/load');
 
 const full = () => loadApp({ full: true });
 
-test('excess adjunct extract uses the actual OG and preserves the target field', () => {
+test('adjunct extract raises the calculated OG in kg mode', () => {
   const app = full();
-  app.ev(`setStyle('helles'); state.adds=[{id:'zucker',g:5000,when:'boil',t:10}]; render();`);
+  app.ev(`state.grist=[{id:'pils',kg:5,pct:100}]; state.adds=[]; render();`);
+  const baseOg = app.ev('calc().og');
+  app.ev(`state.adds=[{id:'zucker',g:5000,when:'boil',t:10}]; render();`);
   const r = app.json('calc()'), f = app.json('fermCalc()');
-  assert.equal(+app.el('og').value, 12, 'the style target remains editable and unchanged');
-  assert.equal(r.totalKg, 0);
   assert.equal(r.addKg, 5);
-  assert.ok(r.og > 12, `actual OG ${r.og}`);
-  assert.ok(Math.abs(app.ev('extractKg(kettleVol(),calc().og)') - 5) < 1e-6, 'the returned OG represents all adjunct extract');
+  assert.ok(r.og > baseOg, `actual OG ${r.og} vs ${baseOg}`);
   assert.equal(f.og, r.og, 'fermentation uses the same effective OG');
   assert.ok(Number.isFinite(f.abv));
-  assert.match(app.el('warnings').innerHTML, /tatsächlichen/);
-  assert.match(app.el('summary').innerHTML, /Ziel 12/);
 });
 
 test('scale button subtracts fixed adjunct extract before scaling malt', () => {
@@ -54,6 +51,7 @@ test('negative volume cannot create negative yeast or non-finite results', () =>
 
 test('extreme OG is clamped before the Plato formula can produce Infinity or NaN', () => {
   const app = full();
+  app.ev('state.free=false');
   app.set('og', String(258.6 / 0.8796)); app.ev('render()');
   assert.equal(app.ev('calc().og'), 40);
   for (const expr of ['calc().sg', 'calc().totalKg', 'calc().ebc', 'fermCalc().fgSg', 'fermCalc().abv']) {
@@ -72,16 +70,15 @@ test('free-mode OG saturation is explicit instead of silently returning 40', () 
   assert.match(app.el('warnings').innerHTML, /Obergrenze/);
 });
 
-test('over-100-percent grist is normalized and row masses match the total', () => {
+test('kg-based grist normalizes percentages and row masses match the total', () => {
   const app = full();
-  app.ev(`setStyle('helles'); state.grist[1].pct=80; state.grist[2].pct=40; render();`);
+  app.ev(`state.grist=[{id:'pils',kg:4,pct:80},{id:'carahell',kg:1,pct:20},{id:'carapils',kg:2,pct:40}]; render();`);
   const r = app.json('calc()');
   const pct = r.parts.reduce((a, p) => a + p.g.pct, 0);
   const kg = r.parts.reduce((a, p) => a + p.kg, 0);
   assert.ok(Math.abs(pct - 100) < 1e-9, `percentage sum ${pct}`);
   assert.ok(Math.abs(kg - r.totalKg) < 1e-9, `kg sum ${kg} vs total ${r.totalKg}`);
-  assert.equal(r.parts[0].g.pct, 0);
-  assert.match(app.el('warnings').innerHTML, /normiert/);
+  r.parts.forEach(p => assert.equal(p.kg, p.g.kg));
 });
 
 test('empty free recipe loads style defaults when changing to a styled recipe', () => {

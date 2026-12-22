@@ -70,7 +70,7 @@ function adoptDevice(D){
 }
 /**
  * Skaliert die mengenabhaengigen Werte des Rezepts mit dem Faktor f (neue / alte Ausschlagmenge):
- * Alle Hopfengaben (gleiche g/L = etwa gleiche Bittere), Zusaetze, Salze, Milchsaeure und im freien Modus die Malzmengen.
+ * Alle Hopfengaben (gleiche g/L = etwa gleiche Bittere), Zusaetze, Salze, Milchsaeure und die Malzmengen in kg.
  */
 function scaleBatch(f){
   if(!(f>0)||!isFinite(f)||Math.abs(f-1)<1e-9) return;
@@ -78,7 +78,7 @@ function scaleBatch(f){
   (state.adds||[]).forEach(a=>{ a.g=Math.round((+a.g||0)*f*10)/10; });
   Object.keys(state.water.salts).forEach(k=>{ state.water.salts[k]=Math.round(state.water.salts[k]*f*10)/10; });
   state.water.lac=Math.round(state.water.lac*f*10)/10;
-  if(state.free) state.grist.forEach(g=>{ g.kg=Math.round((+g.kg||0)*f*100)/100; });
+  state.grist.forEach(g=>{ g.kg=Math.round((+g.kg||0)*f*100)/100; });
 }
 /**
  * Wechselt das Braugeraet (Profil oder eigenes Geraet): Parameter laden, Startwerte fuer Ausschlag, Verlust und

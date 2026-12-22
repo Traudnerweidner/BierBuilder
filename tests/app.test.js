@@ -33,10 +33,9 @@ test('every device and every style renders without errors', () => {
 
 test('grist warning uses the device limit', () => {
   const app = loadApp({ full: true });
-  app.ev(`setDevice('braumeister20'); setStyle('bock');`);
-  app.set('og', 18); app.ev('render()');
+  app.ev(`setDevice('braumeister20'); setStyle('bock'); state.grist.forEach(g=>g.kg=20); render();`);
   assert.match(app.el('warnings').innerHTML, /Speidel Braumeister 20 L/);
-  app.ev(`setDevice('g70');`); app.set('vol', 20); app.set('og', 18); app.ev('render()');
+  app.ev(`setDevice('g70'); state.grist.forEach(g=>g.kg=1);`); app.set('vol', 20); app.ev('render()');
   assert.doesNotMatch(app.el('warnings').innerHTML, /Schüttung über/);
 });
 

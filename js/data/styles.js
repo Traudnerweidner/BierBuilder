@@ -14,7 +14,7 @@
  *   ebc      Zielbereich der Farbe [min, max] in EBC. Orientiert an den BJCP-Richtlinien (SRM * 1,97),
  *            passend zur Farbberechnung der App (Morey-Formel).
  *   grist    Standardschuettung: [Malz-ID, Anteil %, optional min %, optional max %]
- *            Das erste Malz ist das Basismalz (bekommt im Stil-Modus den Rest auf 100 %).
+ *            Das erste Malz bleibt als Basismalz markiert; die Mengen werden in kg bearbeitet.
  *            min/max bilden den 'typischen Bereich' fuer den Stil-Check. Ohne Angabe gilt Standardanteil +/- 10.
  *   opt      optionale Malze, die nicht in der Standardschuettung, aber in Vorlagen vorkommen: [Malz-ID, min %, max %]
  *   recipes  Vorlagen, die die Schuettung ersetzen: [{n: Name, grist: [[Malz-ID, %], ...]}]

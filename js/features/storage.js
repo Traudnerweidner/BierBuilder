@@ -17,7 +17,7 @@ function writeStore(st){
   catch(e){ alert('Speichern nicht möglich (Browser-Speicher voll oder gesperrt). Rezept als JSON exportieren.'); return false; }
 }
 /** Erstellt eine Kopie des kompletten Rezeptzustands (Eingabefelder und state) zum Speichern/Exportieren.
- *  Zentrale Zahlen werden begrenzt; im Stil-Modus bleibt og der eingestellte Zielwert. */
+ *  Zentrale Zahlen werden begrenzt; og ist der aus den kg berechnete Wert. */
 function snapshot(){
   return JSON.parse(JSON.stringify({style:state.style,og:safeOg(),vol:batchVol(),loss:lossVol(),eff:safeEff(),
     grist:state.grist,hops:state.hops,adds:state.adds||[],water:state.water,yeast:state.yeast,fTemp:state.fTemp,fCo2:state.fCo2,lagerDays:state.lagerDays,mash:state.mash,ibuTarget:state.ibuTarget,boil:state.boil,
@@ -79,7 +79,8 @@ function sanitizeSnapshot(s){
  */
 function applySnapshot(raw){
   const s=sanitizeSnapshot(raw);
-  state.free=false;
+  // Stil-Standardwerte als Startpunkt laden; die importierten Werte werden danach uebernommen.
+  state.grist=[]; state.free=true;
   adoptDevice(s.device); renderDevice();
   $('style').value=s.style; setStyle(s.style);
   const setField=(id,v)=>{ if(v!==undefined) $(id).value=v; };
@@ -90,7 +91,15 @@ function applySnapshot(raw){
   state.yeast=s.yeast; state.fTemp=s.fTemp; state.fCo2=s.fCo2!=null?s.fCo2:FSTYLE[s.style].co2; state.fStyle=s.style;
   state.lagerDays=s.lagerDays; state.mash=s.mash; state.ibuTarget=s.ibuTarget; state.boil=s.boil; state.noChill=s.noChill; state.brewDate=s.brewDate;
   { const nc=$('noChill'); if(nc) nc.checked=s.noChill; }
-  state.free=s.free; applyMode();
+  // Aeltere Rezepte enthielten nur Prozentanteile. Deren kg einmalig ableiten,
+  // damit auch sie dauerhaft mit den kg-Eingabefeldern weiterbearbeitet werden koennen.
+  if(s.grist.some(g=>!Number.isFinite(+g.kg))){
+    state.free=false;
+    $('og').value=s.og!==undefined?s.og:STYLES[s.style].og[2];
+    const r=calc();
+    state.grist.forEach((g,i)=>{ g.kg=Math.round((r.parts[i]?r.parts[i].kg:0)*100)/100; });
+  }
+  state.free=true; s.free=true; applyMode();
   render();
   return s;
 }
