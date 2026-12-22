@@ -6,16 +6,12 @@
 /**
  * Berechnet die Schuettung und die Biefarbe aus den Eingaben der Seite und state.grist.
  *
- * Es gibt zwei Modi (state.free):
- *  - Stil-Modus (false): Die Stammwuerze (Feld 'og') ist vorgegeben, die Malzmenge wird berechnet.
- *      1. Extraktmenge in der Wuerze = Volumen * SG * Plato / 100 (kg)
- *      2. Basismalz bekommt den Rest auf 100 % (state.grist[0].pct)
- *      3. mittlere Ausbeute = Summe(Anteil * Ausbeute des Malzes)
- *      4. Gesamtschuettung = Extraktmenge / (Sudhausausbeute * mittlere Ausbeute)
- *  - Freier Modus (true): Die Malzmengen (g.kg) sind vorgegeben, die Stammwuerze wird berechnet.
+ * Rezepte werden aus den Malzmengen in kg berechnet:
  *      1. Prozentanteile aus den kg ableiten
- *      2. Extraktmenge = Gesamtschuettung * Ausbeute * mittlere Malzausbeute
+ *      2. Extraktmenge = Summe(kg * Ausbeute * Sudhausausbeute)
  *      3. Stammwuerze per Intervallhalbierung finden (Plato, bis Volumen*SG*P/100 = Extrakt) und ins Feld 'og' schreiben
+ * Der alte Stil-Zweig dient nur noch zum einmaligen Umrechnen importierter
+ * Rezepte ohne kg und zum Ableiten von Stil-Startwerten; es gibt keinen Modus-Schalter.
  *
  * Farbe (Morey-Formel, Malzfarbe in Grad Lovibond):
  *      Lovibond = (EBC/1,97 + 0,76) / 1,3546
@@ -24,9 +20,9 @@
  *    gelten nur, wenn die MCU in lb * Lovibond / US-Gallone berechnet wird. Deshalb wird intern von kg und Liter
  *    umgerechnet; Ein- und Ausgabe der App bleiben metrisch (kg, Liter, EBC).
  *
- * Rueckgabe: {og, targetOg, sg, totalKg, parts: [{g, kg, mcu}], mcu, srm, ebc, addKg,
- *   maltExtractKg, efficiency, excessAddKg, ogSaturated, gristNormalized, addClamped}.
- * targetOg ist im Stil-Modus der eingestellte Zielwert; og ist der tatsaechlich verwendete Wert.
+ * Rueckgabe: {og, sg, totalKg, parts: [{g, kg, mcu}], mcu, srm, ebc, addKg,
+ *   maltExtractKg, efficiency, ogSaturated, addClamped}. targetOg, excessAddKg und
+ * gristNormalized bleiben nur fuer die alte Import-Umrechnung im Rueckgabewert.
  */
 /** Zentrale, endliche Eingabe lesen. Leere und ungueltige Werte bekommen den angegebenen Fallback. */
 const inputNum=(id,fallback=0)=>{ const el=$(id); if(!el) return fallback; const n=+el.value; return el.value===''||!Number.isFinite(n)?fallback:n; };
@@ -89,13 +85,30 @@ function calc(){
   const ad=addExtract();
   let og=safeOg(), totalKg=0, avgY=0, maltExtractKg=0;
   const targetOg=state.free?null:og;
+  let freeKilograms=null;
   let excessAddKg=0, ogSaturated=false, gristNormalized=false;
   if(state.free){
     const kilograms=state.grist.map(g=>clampNum(g.kg,0,MALT_KG_MAX,0));
-    totalKg=Math.max(1e-6,kilograms.reduce((a,kg)=>a+kg,0));
-    state.grist.forEach((g,i)=>{ g.kg=kilograms[i]; g.pct=kilograms[i]/totalKg*100; });
-    avgY=avgYield(state.grist);
-    maltExtractKg=totalKg*eff*avgY;
+    const rawTotal=kilograms.reduce((a,kg)=>a+kg,0);
+    totalKg=rawTotal;
+    freeKilograms=kilograms;
+    state.grist.forEach((g,i)=>{ g.kg=kilograms[i]; });
+    if(rawTotal>0){
+      state.grist.forEach((g,i)=>{ g.pct=kilograms[i]/rawTotal*100; });
+      avgY=avgYield(state.grist);
+      maltExtractKg=kilograms.reduce((sum,kg,i)=>sum+kg*eff*MALTS[state.grist[i].id].y/100,0);
+    }else{
+      // Auch ohne kg bleibt der sekundäre Prozentwert auf 100 % normiert.
+      const sumPct=state.grist.reduce((sum,g)=>sum+clampNum(g.pct,0,100,0),0);
+      if(sumPct>0){
+        state.grist.forEach(g=>{ g.pct=clampNum(g.pct,0,100,0)*100/sumPct; });
+      }else if(state.grist.length){
+        const share=100/state.grist.length;
+        state.grist.forEach(g=>{ g.pct=share; });
+      }
+      avgY=0;
+      maltExtractKg=0;
+    }
     const solved=platoForExtract(vol,maltExtractKg+ad.kg);
     og=solved.og; ogSaturated=solved.saturated;
     $('og').value=og.toFixed(2); og=+$('og').value;
@@ -127,7 +140,7 @@ function calc(){
   }
   const sg=plato2sg(og);
   const gal=U.l2gal(vol);
-  const parts=state.grist.map(g=>{ const kg=totalKg*g.pct/100; return {g,kg,mcu:mcuOf(kg,MALTS[g.id].ebc,gal)}; });
+  const parts=state.grist.map((g,i)=>{ const kg=freeKilograms?freeKilograms[i]:totalKg*g.pct/100; return {g,kg,mcu:mcuOf(kg,MALTS[g.id].ebc,gal)}; });
   const addMcu=ad.items.reduce((a,x)=>a+(x.d.ebc>0?mcuOf(x.kg,x.d.ebc,gal):0),0);
   const mcu=Math.max(0,parts.reduce((a,p)=>a+p.mcu,0)+addMcu);
   const srm=moreySrm(mcu);

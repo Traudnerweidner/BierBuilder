@@ -89,3 +89,18 @@ test('refreshList does not crash on recipes with unknown style', () => {
   app.store.set('brau-rezepte-g30', JSON.stringify({ alt: { style: 'geloescht' }, kaputt: null, ok: { style: 'helles' } }));
   assert.doesNotThrow(() => app.ev('refreshList()'));
 });
+
+test('percentage-only snapshots are converted to editable kg', () => {
+  const app = loadApp({ full: true });
+  const oldRecipe = {
+    style: 'helles', og: 12, vol: 23, loss: 1.5, eff: 75,
+    grist: [{ id: 'pils', pct: 94 }, { id: 'carahell', pct: 4 }, { id: 'melano', pct: 2 }],
+    hops: [], adds: [],
+  };
+  app.ev(`applySnapshot(${JSON.stringify(oldRecipe)})`);
+  const grist = app.json('state.grist');
+  assert.ok(grist.every(g => Number.isFinite(g.kg) && g.kg > 0), 'old percentages become kg');
+  assert.equal(app.ev('state.free'), true);
+  assert.equal(app.el('og').readOnly, true);
+  assert.ok(Math.abs(app.ev('calc().og') - 12) < 0.05);
+});

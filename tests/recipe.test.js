@@ -65,3 +65,30 @@ test('boilMinutes: 90 min with ≥50 % Pilsner malt, otherwise 60', () => {
   app.loadStyle('stout'); app.ev('calc()');
   assert.equal(app.ev('boilMinutes()'), 60);
 });
+
+test('kg editing changes only the selected malt and recalculates OG and percentages', () => {
+  const app = loadApp({ full: true });
+  app.ev(`state.free=true; state.grist=[{id:'pils',kg:4,pct:80},{id:'carahell',kg:1,pct:20}];
+    $('vol').value=20; $('loss').value=0; render();`);
+  const before = app.json('state.grist.map(g=>g.kg)');
+  const ogBefore = app.ev('calc().og');
+  app.ev('setGristKg(1,2)');
+  const after = app.json('state.grist.map(g=>g.kg)');
+  assert.equal(after[0], before[0], 'other malt kg stay unchanged');
+  assert.equal(after[1], 2);
+  assert.notEqual(app.ev('calc().og'), ogBefore, 'OG follows the changed kg');
+  const grist = app.json('state.grist');
+  const total = grist.reduce((sum, g) => sum + g.kg, 0);
+  assert.ok(Math.abs(grist.reduce((sum, g) => sum + g.pct, 0) - 100) < 1e-9);
+  grist.forEach(g => assert.ok(Math.abs(g.pct - g.kg / total * 100) < 1e-9));
+});
+
+test('zero kg keeps percentages normalized and all results finite', () => {
+  const app = loadApp({ full: true });
+  app.ev(`state.free=true; state.grist=[{id:'pils',kg:0,pct:80},{id:'carahell',kg:0,pct:20}]; render();`);
+  const r = app.json('calc()');
+  assert.equal(r.totalKg, 0);
+  assert.equal(r.og, 0);
+  assert.ok(Math.abs(r.parts.reduce((sum, p) => sum + p.g.pct, 0) - 100) < 1e-9);
+  assert.ok(r.parts.every(p => p.kg === 0 && Number.isFinite(p.mcu)));
+});

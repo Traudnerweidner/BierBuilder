@@ -75,7 +75,6 @@
       <p class="sect-desc">Du startest mit einem <b>komplett leeren Rezept</b> – ohne Stil, Malz und Hopfen.
         Das erste Malz wird zum Basismalz; Hefe, Rasten und Wasser haben neutrale Startwerte. Ohne Stil entfällt der Stil-Check,
         Stammwürze, Farbe, Alkohol und Bittere werden trotzdem berechnet.</p>
-      <label class="dev-flag"><input id="ownFree" type="checkbox"> Malzmengen direkt in kg eingeben (sonst Anteile in %, die Stammwürze bestimmt die Menge)</label>
       <p><button id="ownGo" type="button" class="primary">Leeres Rezept beginnen</button></p>
     </div>
 
@@ -112,18 +111,15 @@
 <div id="importNotes" class="note-box" role="status" style="display:none"></div>
 
 <h2>Grundwerte</h2>
-<p class="sect-desc">Stil, Menge und Stammwürze festlegen. „Im Stil bleiben“ berechnet die Malzmenge aus der Stammwürze;
-  bei „Freie Malzmenge“ gibst du die Kilo vor.</p>
+<p class="sect-desc">Malzmengen werden in kg eingegeben. Farbe, Stammwürze und IBU werden berechnet und mit den Stilvorgaben als Richtwerten verglichen.</p>
 <div class="row">
   <div class="card">
     <label>Bierstil</label><select id="style"></select>
     <small>Ein Stilwechsel lädt die Standardwerte des neuen Stils.</small>
     <p id="styleNote" class="note-box" style="display:none"></p>
-    <label>Malzmenge</label>
-    <div id="mode" class="seg"><button type="button" data-mode="style">Im Stil bleiben</button><button type="button" data-mode="free">Freie Malzmenge</button></div>
-    <small id="modeHint"></small>
-    <p id="scaleWrap" style="display:none;margin:.3rem 0"><button id="scaleBtn">Menge auf Stil-Stammwürze skalieren</button></p>
-    <label>Stammwürze (°P) <small id="ogRange"></small></label><input id="og" type="number" step="0.1">
+    <small id="modeHint">Malzmengen in kg; Stilwerte sind nur Richtwerte.</small>
+    <p id="scaleWrap" style="margin:.3rem 0"><button id="scaleBtn">Optional: kg auf Stil-Stammwürze skalieren</button></p>
+    <label>Stammwürze (°P) <small id="ogRange"></small></label><input id="og" type="number" step="0.1" readonly class="locked">
     <label>Ausschlagmenge in den Gärbehälter (L)</label><input id="vol" type="number" step="0.5" value="23">
     <label>Verlust Kessel → Gärbehälter (Trub/Hopfen, L)</label><input id="loss" type="number" step="0.5" value="1.5">
     <label>Sudhausausbeute (%)</label><input id="eff" type="number" step="1" value="75">
@@ -137,11 +133,11 @@
 </div>
 
 <h2>Schüttung</h2>
-<p class="sect-desc">Das erste Malz ist das Basismalz und füllt im Stil-Modus auf 100 % auf.
-  „Empfohlen“ und der Stil-Check orientieren sich am gewählten Bierstil; die Farbe wird sofort mitberechnet.</p>
+<p class="sect-desc">Das erste Malz bleibt als Basismalz markiert. Bearbeitet werden nur die kg; Prozentanteile werden daraus berechnet und auf 100 % normiert.
+  „Empfohlen“ und der Stil-Check sind Hinweise zum gewählten Bierstil; die Farbe wird sofort mitberechnet.</p>
 <div class="card">
   <div class="tbl"><table>
-    <thead><tr><th>Malz</th><th>EBC</th><th>Anteil %</th><th>kg</th><th>Empfohlen</th><th>Farbanteil</th><th>Stil-Check</th><th></th></tr></thead>
+    <thead><tr><th>Malz</th><th>EBC</th><th>kg</th><th>Anteil %</th><th>Empfohlen</th><th>Farbanteil</th><th>Stil-Check</th><th></th></tr></thead>
     <tbody id="grist"></tbody>
   </table></div>
   <p id="gristCheck"></p>
@@ -192,7 +188,7 @@
 
 <h2>Zucker, Frucht &amp; Gewürze</h2>
 <p class="sect-desc">Zucker und Malzextrakt erhöhen Stammwürze und Alkohol; Laktose und Maltodextrin bleiben unvergoren,
-  Frucht liefert etwas Zucker, Gewürze vor allem Aroma. Im Stil-Modus reduziert der Zusatzextrakt die Malzmenge.</p>
+  Frucht liefert etwas Zucker, Gewürze vor allem Aroma. Zusatzextrakt erhöht die berechnete Stammwürze; die kg der Schüttung bleiben unverändert.</p>
 <div class="card">
   <div class="tbl"><table>
     <thead><tr><th>Zusatz</th><th>Zeitpunkt</th><th>Zeit</th><th>g</th><th>Wirkung</th><th></th></tr></thead>

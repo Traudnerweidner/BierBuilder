@@ -30,8 +30,8 @@ function onPress(btn,fn){
  * Jede Aenderung ruft anschliessend render() auf (js/ui/render.js).
  *
  *   style      Schluessel des gewaehlten Bierstils, z. B. 'helles'
- *   grist      Schuettung: [{id: Malz-Schluessel, pct: Anteil %, kg: Menge (nur im freien Modus), min/max: typischer Bereich}]
- *              Das erste Element ist immer das Basismalz (bekommt im Stil-Modus den Rest auf 100 %).
+ *   grist      Schuettung: [{id: Malz-Schluessel, pct: aus kg abgeleiteter Anteil %, kg: Menge, min/max: typischer Bereich}]
+ *              Das erste Element bleibt als Basismalz markiert; bearbeitbar sind die kg.
  *   hops       Hopfengaben: [{id, a: Alphasaeure %, type: 'fwh'|'boil'|'wp'|'dh', t: Minuten (bzw. Tage bei dh), g: Gramm, form}]
  *              Die Mengen bleiben immer, wie eingegeben (keine automatische Anpassung).
  *   yeast      Index der gewaehlten Hefe in der Liste des Stils (FSTYLE[style].y)
@@ -42,11 +42,11 @@ function onPress(btn,fn){
  *   mash       eigene Maischerasten [[Grad C, Minuten, Name]] (null = Vorschlag des Stils)
  *   ibuTarget  eigene Ziel-Bittere in IBU (null = Mitte des Stilbereichs), bei Bedarf manuell gesetzt
  *   boil       eigene Kochzeit in Minuten (null = Vorschlag: 90 bei viel Pilsner Malz, sonst 60)
- *   free       true = freie Malzmenge, false = Stil-Modus (Stammwuerze bestimmt die Malzmenge)
+ *   free       interne Kompatibilitaet fuer alte Importe; die Oberflaeche ist immer kg-basiert
  *   adds       Zusaetze (Zucker, Frucht, Gewuerze ...): [{id: Schluessel in ADJUNCTS, g: Gramm, when: 'boil'|'ferm'|'bottle', t: Minuten bzw. Tag}]
  *   noChill    true = Wuerze kuehlt langsam ohne Kuehler ab (No-Chill), mehr Bittere aus spaeten Gaben
  *   brewDate   Brautag als 'JJJJ-MM-TT' (fuer Datumsangaben im Gaerplan und den Kalender-Export), null = heute
  * Spaeter kommen hinzu: state.water (js/data/water.js) und state.shopDone (js/features/shop.js).
  */
-const state = {style:'helles', grist:[], hops:[], adds:[], yeast:0, fTemp:null, fCo2:null, fStyle:null, lagerDays:null, mash:null, ibuTarget:null, boil:null, noChill:false, brewDate:null};
+const state = {style:'helles', grist:[], hops:[], adds:[], yeast:0, fTemp:null, fCo2:null, fStyle:null, lagerDays:null, mash:null, ibuTarget:null, boil:null, noChill:false, brewDate:null, free:true};
 

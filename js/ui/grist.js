@@ -34,12 +34,24 @@ function stCheckHtml(id,pct,s){
   const c=stCheck(id,pct,s), cls={ok:'ok',neutral:'',low:'warn',high:'bad',odd:'warn'}[c.st], sym={ok:'✓',neutral:'–',low:'↓',high:'↑',odd:'?'}[c.st];
   return `<small class="${cls}">${sym} ${c.txt}</small>`;
 }
+
+/** Setzt die kg-Menge eines Malzes, ohne die anderen Malzmengen zu veraendern. */
+function setGristKg(index,value){
+  if(!state.grist[index]) return;
+  // Auch ein aelterer importierter Stil-Rezeptstand wird hier in kg ueberfuehrt.
+  const current=calc();
+  current.parts.forEach(p=>{ p.g.kg=p.kg; });
+  state.free=true;
+  state.grist[index].kg=clampNum(value,0,MALT_KG_MAX,0);
+  applyMode();
+  render();
+}
 /**
  * Zeichnet den oberen Bereich der Seite und die Schuettungstabelle:
  *  - Farbfeld (EBC) mit Bewertung gegen den Stilbereich
  *  - Kacheln Stammwuerze und Alkohol (Schaetzung +/- 0,3 %) mit Stilbereich
  *  - Warnungen (Schuettung/Ausschlag ueber dem Maximum des Braugeraets, Malz ueber Maximalanteil, Stammwuerze ausserhalb des Stils)
- *  - Tabelle: im Stil-Modus Anteil in % bearbeitbar, im freien Modus die Menge in kg
+ *  - Tabelle: nur die Menge in kg ist bearbeitbar; Prozentanteile werden aus kg berechnet
  *  - Stil-Check: typische Bereiche und fehlende Pflichtmalze
  * Ohne Stilvorgabe (s.none) entfallen Stilbereiche und Stil-Check; bei leerer Schuettung erscheint ein Hinweis.
  */
@@ -64,37 +76,32 @@ function renderGrist(r,s){
         <small>ca. ${lo.toFixed(1)}–${hi.toFixed(1)} %${none?'':` · Stil ${ar[0]}–${ar[1]} %`}</small></div>
     </div>
     Gesamtschüttung: <b>${r.totalKg.toFixed(2)} kg</b><br>
-    <small>Basis: ${r.totalKg.toFixed(2)} kg Malz${r.addKg>0?` + ${r.addKg.toFixed(2)} kg Extrakt aus Zusätzen`:''} → ${r.og.toFixed(2)} °P${r.excessAddKg>0?` (Ziel ${r.targetOg.toFixed(1)} °P)`:''}, Hefe ${esc(fc.y.n.replace(/^(Fermentis|Lallemand|White Labs|Wyeast) /,''))} mit ca. ${fc.att.toFixed(0)} % Vergärung${Math.abs(fc.attAll-fc.att)>=0.5?` (mit Zusätzen ${fc.attAll.toFixed(0)} %)`:''} → Restextrakt ${fc.fgP.toFixed(1)} °P</small>`;
+    <small>Basis: ${r.totalKg.toFixed(2)} kg Malz${r.addKg>0?` + ${r.addKg.toFixed(2)} kg Extrakt aus Zusätzen`:''} → ${r.og.toFixed(2)} °P, Hefe ${esc(fc.y.n.replace(/^(Fermentis|Lallemand|White Labs|Wyeast) /,''))} mit ca. ${fc.att.toFixed(0)} % Vergärung${Math.abs(fc.attAll-fc.att)>=0.5?` (mit Zusätzen ${fc.attAll.toFixed(0)} %)`:''} → Restextrakt ${fc.fgP.toFixed(1)} °P</small>`;
   const w=[];
   const D=state.device, dn=esc(deviceName()), vol=batchVol();
   if(empty) w.push(none?'Leeres Rezept: Füge unten unter „Schüttung“ dein erstes Malz hinzu – das erste Malz ist das Basismalz.':'Die Schüttung ist leer: unten ein Malz hinzufügen.');
   if(vol<=0) w.push('Die Ausschlagmenge ist 0 L. Für die Berechnung werden mindestens 0,1 L angenommen; bitte eine positive Menge eingeben.');
-  if(r.excessAddKg>0) w.push(`Die Zusätze liefern mehr Extrakt als die eingestellte Stammwürze von ${r.targetOg.toFixed(1)} °P erlaubt. Gerechnet wird mit den tatsächlichen ${r.og.toFixed(1)} °P; reduziere die Zusätze oder erhöhe den Zielwert.`);
   if(r.ogSaturated) w.push(`Die Stammwürze erreicht die rechnerische Obergrenze von ${OG_MAX} °P. Die eingegebene Extraktmenge kann nicht vollständig abgebildet werden; bitte Mengen reduzieren.`);
-  if(r.gristNormalized) w.push('Die Malzanteile ergaben mehr als 100 % und wurden proportional auf 100 % normiert.');
   if(r.addClamped) w.push('Eine Zusatzmenge war ungültig oder außerhalb des erlaubten Bereichs und wurde begrenzt.');
   if(r.totalKg>D.maxKg) w.push(`Schüttung über ca. ${D.maxKg} kg: zu viel für ${dn}${D.basket?` (${esc(D.basket)})`:''}. Malzmenge bzw. Stammwürze senken oder Ausbeute prüfen.`);
   if(vol>D.maxVol) w.push(`Ausschlagmenge ${vol} L liegt über ca. ${D.maxVol} L, dem Maximum für ${dn}.`);
   r.parts.forEach(p=>{ const m=MALTS[p.g.id]; if(p.g.pct>m.max) w.push(`${m.n}: ${p.g.pct.toFixed(1)} % liegt über dem empfohlenen Maximum von ${m.max} %.`); });
-  if(!state.free&&!r.gristNormalized&&others100(r)) w.push('Der Anteil der Zusatzmalze ist über 100 %, das Basismalz ist 0.');
-  if(!none&&!empty&&state.free&&(r.og<s.og[0]-0.05||r.og>s.og[1]+0.05)) w.push(`Stammwürze ${r.og.toFixed(1)} °P liegt außerhalb des Stilbereichs (${s.og[0]}–${s.og[1]} °P). Mit „Menge auf Stil-Stammwürze skalieren“ passt du sie an.`);
+  if(!none&&!empty&&(r.og<s.og[0]-0.05||r.og>s.og[1]+0.05)) w.push(`Stammwürze ${r.og.toFixed(1)} °P liegt außerhalb der Stilrichtwerte (${s.og[0]}–${s.og[1]} °P). Du kannst die kg anpassen oder optional auf die Stil-Stammwürze skalieren.`);
   $('warnings').innerHTML=w.map(t=>`<p class="${empty&&t===w[0]?'warn':'bad'}">⚠ ${t}</p>`).join('');
   const tb=$('grist'); tb.innerHTML='';
   r.parts.forEach((p,i)=>{
     const m=MALTS[p.g.id];
     const [lo,hi]=stRange(p.g.id,s)||[0,m.max];
-    const rec=(i===0&&!state.free)?'(Rest)':(i===0?'(Basismalz)':`${lo}–${hi} % = ${(r.totalKg*lo/100).toFixed(2)}–${(r.totalKg*hi/100).toFixed(2)} kg`);
+    const rec=i===0?'(Basismalz)':`${lo}–${hi} % = ${(r.totalKg*lo/100).toFixed(2)}–${(r.totalKg*hi/100).toFixed(2)} kg`;
     const share=r.mcu?p.mcu/r.mcu*100:0;
     const tr=document.createElement('tr');
-    const pctCell=(state.free||i===0)?p.g.pct.toFixed(1):`<input data-f="pct" type="number" step="0.5" min="0" max="100" value="${p.g.pct}" aria-label="Anteil ${esc(m.n)} in %">`;
-    const kgCell=state.free?`<input data-f="kg" type="number" step="0.05" min="0" value="${(+p.g.kg||0).toFixed(2)}" aria-label="Menge ${esc(m.n)} in kg">`:`<b>${p.kg.toFixed(2)}</b>`;
+    const pctCell=p.g.pct.toFixed(1);
+    const kgCell=`<input data-f="kg" type="number" step="0.05" min="0" value="${(+p.kg||0).toFixed(2)}" aria-label="Menge ${esc(m.n)} in kg">`;
     tr.innerHTML=`<td>${m.n}${i===0?' <small>(Basismalz)</small>':''}</td><td>${m.ebc}</td>
-      <td>${pctCell}</td>
-      <td>${kgCell}</td><td><small>${rec}</small></td><td>${share.toFixed(0)} %</td>
+      <td>${kgCell}</td><td>${pctCell}</td><td><small>${rec}</small></td><td>${share.toFixed(0)} %</td>
       <td>${stCheckHtml(p.g.id,p.g.pct,s)}</td>
       <td>${i?`<button type="button" aria-label="${esc(m.n)} löschen">✕</button>`:''}</td>`;
-    const pi=tr.querySelector('[data-f="pct"]'); if(pi) pi.onchange=e=>{ state.grist[i].pct=clampNum(e.target.value,0,100,0); render(); };
-    const ki=tr.querySelector('[data-f="kg"]'); if(ki) ki.onchange=e=>{ state.grist[i].kg=clampNum(e.target.value,0,MALT_KG_MAX,0); render(); };
+    const ki=tr.querySelector('[data-f="kg"]'); if(ki) ki.onchange=e=>setGristKg(i,e.target.value);
     const bt=tr.querySelector('button'); if(bt) onPress(bt,()=>undoable(`${m.n} aus der Schüttung gelöscht`,()=>{ state.grist.splice(i,1); render(); }));
     tb.appendChild(tr);
   });

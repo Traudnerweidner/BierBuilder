@@ -6,15 +6,7 @@
 // die Tests beeinflussen sich also nicht gegenseitig.
 // ============================================================
 const { test, expect } = require('@playwright/test');
-
-// Sammelt Konsolenfehler und JavaScript-Ausnahmen waehrend eines Tests.
-// Rueckgabe: Array, das mitwachst – am Ende muss es leer sein.
-function watchErrors(page) {
-  const errors = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
-  return errors;
-}
+const { watchErrors } = require('./helpers');
 
 test('alle Tabs laden ohne Konsolenfehler und ohne NaN', async ({ page }) => {
   const errors = watchErrors(page);
@@ -61,5 +53,31 @@ test('Ueberschriften-Schrift Source Serif 4 laedt (kein 404)', async ({ page }) 
   // true, wenn die Schrift tatsächlich geladen und benutzbar ist
   const loaded = await page.evaluate(() => document.fonts.check('600 16px "Source Serif 4"'));
   expect(loaded, 'Source Serif 4 muss geladen sein').toBe(true);
+  expect(errors, 'Konsole muss fehlerfrei bleiben').toEqual([]);
+});
+
+test('kg-Aenderung veraendert nur das Malz und rechnet Stammwuerze und Prozente neu', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#rezept');
+  await expect(page.locator('#mode')).toHaveCount(0);
+  await expect(page.locator('#ownFree')).toHaveCount(0);
+  const kg = page.locator('#grist input[data-f="kg"]');
+  await expect(kg.first()).toBeVisible();
+  await expect(kg.nth(1)).toBeVisible();
+  await expect(page.locator('#grist input[data-f="pct"]')).toHaveCount(0);
+  const before = await kg.evaluateAll(inputs => inputs.map(input => input.value));
+  const ogBefore = await page.locator('#og').inputValue();
+  const target = (Number(before[1]) + 0.2).toFixed(2);
+
+  await kg.nth(1).fill(target);
+  await kg.nth(1).press('Tab');
+
+  const after = await kg.evaluateAll(inputs => inputs.map(input => input.value));
+  expect(after[0]).toBe(before[0], 'anderes Basismalz bleibt unveraendert');
+  expect(after[2]).toBe(before[2], 'anderes Malz bleibt unveraendert');
+  expect(Number(after[1])).toBe(Number(target));
+  expect(Number(await page.locator('#og').inputValue())).not.toBe(Number(ogBefore));
+  const percentageSum = await page.evaluate(() => state.grist.reduce((sum, g) => sum + g.pct, 0));
+  expect(percentageSum).toBeCloseTo(100, 8);
   expect(errors, 'Konsole muss fehlerfrei bleiben').toEqual([]);
 });

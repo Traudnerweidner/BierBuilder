@@ -27,22 +27,13 @@
   };
   const addM=$('addMalt'); addM.add(new Option('– Malz wählen –',''));
   fillGrouped(addM,MALTS,MALT_GROUPS,m=>`${m.n} (${m.ebc} EBC)`,(a,b)=>MALTS[a].ebc-MALTS[b].ebc);
-  addM.onchange=()=>{ if(addM.value){ state.grist.push(state.free?{id:addM.value,pct:0,kg:0.1}:{id:addM.value,pct:2}); addM.value=''; render(); } };
-  // Umschalter 'Im Stil bleiben' / 'Freie Malzmenge': beim Wechsel in den freien Modus werden die aktuellen kg uebernommen.
-  document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
-    const toFree=b.dataset.mode==='free';
-    if(toFree&&!state.free){
-      const r=calc();
-      r.parts.forEach(p=>{ p.g.kg=Math.round(p.kg*100)/100; });
-      state.free=true;
-    } else if(!toFree&&state.free){
-      state.free=false;
-    }
-    applyMode(); render();
-  });
+  addM.onchange=()=>{ if(addM.value){ state.grist.push({id:addM.value,pct:0,kg:0.1}); addM.value=''; render(); } };
   // Skaliert im freien Modus die Malzmengen auf die Ziel-Stammwürze. Feste Zusatzextrakte bleiben unveraendert
   // und werden deshalb vor dem Faktor vom Ziel-Extrakt abgezogen.
   $('scaleBtn').onclick=()=>{
+    const current=calc();
+    current.parts.forEach(p=>{ p.g.kg=p.kg; });
+    state.free=true;
     const s=STYLES[state.style], vol=Math.max(0.1,kettleVol()), now=calc(), target=s.og[2];
     const required=extractKg(vol,target)-addExtract().kg;
     if(!(required>0)){

@@ -5,20 +5,14 @@ const { loadApp } = require('./helpers/load');
 
 const full = () => loadApp({ full: true });
 
-test('sugar raises OG in free mode and replaces malt in style mode', () => {
+test('sugar raises OG in kg mode', () => {
   const app = full();
-  app.ev(`startOwn(true); state.grist=[{id:'pils',pct:100,kg:5}]; render();`);
+  app.ev(`startOwn(); state.grist=[{id:'pils',pct:100,kg:5}]; render();`);
   const og0 = app.ev('calc().og');
   app.ev(`state.adds=[{id:'zucker',g:500,when:'boil',t:10}]; render();`);
   const og1 = app.ev('calc().og');
   const expect = 0.5 / (24.5 * 1.05) * 100;
   assert.ok(og1 - og0 > expect * 0.8 && og1 - og0 < expect * 1.2, `${og0} -> ${og1}`);
-  const app2 = full();
-  app2.ev(`setStyle('helles')`);
-  const kg0 = app2.ev('calc().totalKg');
-  app2.ev(`state.adds=[{id:'zucker',g:500,when:'boil',t:10}]; render();`);
-  assert.equal(+app2.ev('calc().og').toFixed(1), 12, 'OG stays the style target');
-  assert.ok(app2.ev('calc().totalKg') < kg0 - 0.5, 'less malt needed');
 });
 
 test('fermentability: sugar dries out, lactose stays sweet', () => {
@@ -190,10 +184,11 @@ test('undo restores a deleted hop addition', () => {
 test('tools are prefilled from the recipe', () => {
   const app = full();
   app.ev(`setStyle('bock'); fillTool('all');`);
+  const expectedOg = +app.ev('calc().og').toFixed(1);
   assert.equal(+app.el('stV').value, +app.el('vol').value);
-  assert.equal(+app.el('stP').value, 17);
+  assert.equal(+app.el('stP').value, expectedOg);
   assert.equal(app.el('stR').value, '1.5');
-  assert.equal(+app.el('abO').value, 17);
+  assert.equal(+app.el('abO').value, expectedOg);
   assert.ok(+app.el('skK').value > 0);
 });
 

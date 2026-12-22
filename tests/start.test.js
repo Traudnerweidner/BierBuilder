@@ -69,12 +69,21 @@ test('style start loads only the standard grist, never a recipe variant', () => 
   app.set('startStyle', 'pils'); app.el('startStyleGo').onclick();
   assert.equal(app.ev('state.style'), 'pils');
   assert.ok(app.ev('state.hops.length') > 0, 'default start includes the style hops');
-  assert.deepEqual(app.json('state.grist.map(g=>[g.id,g.pct])'), app.json('STYLES.pils.grist.map(g=>[g[0],g[1]])'));
+  const assertKgGrist = key => {
+    const grist = app.json('state.grist');
+    assert.deepEqual(grist.map(g => g.id), app.json(`STYLES.${key}.grist.map(g=>g[0])`));
+    assert.ok(grist.every(g => g.kg > 0 && Math.abs(g.kg * 100 - Math.round(g.kg * 100)) < 1e-9), 'kg are rounded for editing');
+    assert.ok(Math.abs(grist.reduce((sum, g) => sum + g.pct, 0) - 100) < 1e-9, 'percentages are normalized');
+    const total = grist.reduce((sum, g) => sum + g.kg, 0);
+    grist.forEach(g => assert.ok(Math.abs(g.pct - g.kg / total * 100) < 1e-9, 'percentages follow kg'));
+  };
+  assert.equal(app.ev('state.free'), true, 'style start uses the kg-first default');
+  assertKgGrist('pils');
   assert.ok(app.json('STYLES.pils.recipes.length') > 0, 'test style has variants that must not be loaded');
   assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'rezept');
   assert.match(app.el('originInfo').textContent, /Stilstandard „Pils/);
   app.ev(`startWithStyle('stout')`);
-  assert.deepEqual(app.json('state.grist.map(g=>[g.id,g.pct])'), app.json('STYLES.stout.grist.map(g=>[g[0],g[1]])'));
+  assertKgGrist('stout');
 });
 
 test('style start includes malt and hops independently', () => {
@@ -123,12 +132,12 @@ test('omitting malt and hops keeps other style values and recalculates water and
 
 test('Selbst gestalten: completely empty recipe without style, everything still renders', () => {
   const app = loadApp({ full: true });
-  app.ev('startOwn(false)');
+  app.ev('startOwn()');
   assert.equal(app.ev('state.style'), 'eigen');
   assert.equal(app.ev('isNoStyle(state.style)'), true);
   assert.equal(app.ev('state.grist.length'), 0);
   assert.equal(app.ev('state.hops.length'), 0);
-  assert.equal(app.ev('state.free'), false);
+  assert.equal(app.el('og').readOnly, true);
   assert.match(app.el('originInfo').textContent, /leerem Rezept/);
   assert.equal(app.ev(`localStorage.getItem('bierapp-tab')`), 'rezept');
   assert.match(app.el('warnings').innerHTML, /Leeres Rezept/);
@@ -141,19 +150,19 @@ test('Selbst gestalten: completely empty recipe without style, everything still 
   assert.doesNotMatch(app.ev('sheetHtml()'), /NaN|Infinity/);
 });
 
-test('Selbst gestalten: adding malts and hops works, no style check, kg mode optional', () => {
+test('Selbst gestalten: adding malts and hops works with kg and no style check', () => {
   const app = loadApp({ full: true });
-  app.ev('startOwn(false)');
-  app.ev(`state.grist.push({id:'pale',pct:2}); state.grist.push({id:'caramuench',pct:5}); render();`);
+  app.ev('startOwn()');
+  app.ev(`state.grist.push({id:'pale',pct:0,kg:4}); state.grist.push({id:'caramuench',pct:0,kg:1}); render();`);
   const r = app.json('calc()');
-  assert.equal(r.parts[0].g.pct, 95);
+  assert.equal(r.parts[0].g.pct, 80);
   assert.ok(r.totalKg > 3 && r.ebc > 10);
   assert.match(app.el('gristCheck').innerHTML, /keinen Stil-Check/);
   app.ev(`state.hops.push({id:'magnum',a:13,type:'boil',t:60,g:20,auto:false}); render();`);
   assert.match(app.el('ibuSummary').innerHTML, /IBU/);
   assert.doesNotMatch(app.el('ibuSummary').innerHTML, /Stil \d/);
-  app.ev('startOwn(true)');
-  assert.equal(app.ev('state.free'), true);
+  app.ev('startOwn()');
+  assert.equal(app.el('og').readOnly, true);
   assert.equal(app.ev('state.grist.length'), 0);
 });
 
